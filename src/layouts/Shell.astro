@@ -1,0 +1,57 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Palette from "../components/Palette.astro";
+import { url } from "../lib/url";
+import { profile } from "../data/profile";
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: "website" | "article";
+}
+const {
+  title,
+  description = `${profile.name}, ${profile.role}. Posts on web development and the things I build.`,
+  type = "website",
+} = Astro.props;
+
+const fullTitle = title ? `${title} | vdac` : `vdac | ${profile.name}, ${profile.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#161d16" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url("favicon.svg")} />
+    <link rel="alternate" type="application/rss+xml" title="vdac / blog" href={url("rss.xml")} />
+    <link rel="sitemap" href={url("sitemap-index.xml")} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="visually-hidden skip" href="#main">Skip to content</a>
+    <Header />
+    <div class="layout">
+      <aside class="side"><slot name="side" /></aside>
+      <main id="main" class="content"><slot /></main>
+    </div>
+    <Footer />
+    <Palette />
+    <script>
+      import "../scripts/app";
+    </script>
+  </body>
+</html>

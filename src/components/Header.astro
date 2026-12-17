@@ -1,0 +1,30 @@
+---
+import Logo from "./Logo.astro";
+import { url } from "../lib/url";
+
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const home = url();
+const items = [
+  { key: "h", label: "Home", href: home },
+  { key: "b", label: "Blog", href: url("blog") },
+  { key: "p", label: "Projects", href: url("projects") },
+  { key: "a", label: "About", href: url("about") },
+];
+const isCurrent = (href: string) => (href === home ? path === home : path.startsWith(href));
+---
+
+<header class="site-header">
+  <a class="brand" href={home} aria-label="vdac, home"><Logo /></a>
+  <div class="site-header__right">
+    <nav class="nav" aria-label="Main">
+      {
+        items.map((i) => (
+          <a href={i.href} data-hotkey={i.key} aria-current={isCurrent(i.href) ? "page" : undefined}>
+            <span class="key">{i.key.toUpperCase()}</span> {i.label}
+          </a>
+        ))
+      }
+    </nav>
+    <a class="button" href={url("about#contact")}>Get in touch</a>
+  </div>
+</header>

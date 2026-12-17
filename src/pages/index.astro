@@ -1,0 +1,101 @@
+---
+import Shell from "../layouts/Shell.astro";
+import ExperienceList from "../components/ExperienceList.astro";
+import SkillList from "../components/SkillList.astro";
+import { url, external } from "../lib/url";
+import { profile, contact } from "../data/profile";
+import { projects } from "../data/projects";
+import { reviews } from "../data/reviews";
+import { logos } from "../lib/llm-logos";
+
+const links = [
+  ...contact.filter((c) => c.href).map((c) => ({ label: c.name, href: c.href! })),
+  { label: "RSS", href: url("rss.xml") },
+];
+---
+
+<Shell>
+  <Fragment slot="side">
+    <h1 class="side__title">{profile.name}</h1>
+    <p class="side__lead">Web developer.</p>
+    <ul class="side__links" role="list">
+      {
+        links.map((l, i) => (
+          <li>
+            <a href={l.href} {...external(l.href)} data-hotkey={String(i + 1)}>
+              <span class="key">{i + 1}</span> {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Fragment>
+
+  <section class="section" aria-labelledby="bio">
+    <div class="bar"><h2 class="bar__title" id="bio">Bio</h2></div>
+    <div class="bio"><div class="bio__quote">{profile.description.map((d) => <p>{d}</p>)}</div></div>
+  </section>
+
+  <section class="section" aria-labelledby="experience">
+    <div class="bar">
+      <h2 class="bar__title" id="experience">Experience</h2>
+      <div class="bar__end"><a href={url("about")}>Full CV</a></div>
+    </div>
+    <ExperienceList />
+  </section>
+
+  <section class="section" aria-labelledby="expertise">
+    <div class="bar"><h2 class="bar__title" id="expertise">Expertise</h2></div>
+    <SkillList />
+  </section>
+
+  <section class="section" aria-labelledby="projects">
+    <div class="bar">
+      <h2 class="bar__title" id="projects">Projects</h2>
+      <div class="bar__end"><a href={url("projects")}>All projects</a></div>
+    </div>
+    <ul class="rows" role="list" data-rows>
+      {
+        projects.map((p) => (
+          <li>
+            <a class="row" href={url(`projects#${p.slug}`)}>
+              <span class="row__date">{p.years ?? p.kind}</span>
+              <span class="row__main">
+                <span class="row__title">{p.name}</span>
+                <span class="row__sub">{p.summary}</span>
+              </span>
+              <span class="row__meta">{p.stack.join(", ")}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="reviews">
+    <div class="bar">
+      <h2 class="bar__title" id="reviews">Reviews</h2>
+    </div>
+    <ul class="rows" role="list">
+      {
+        reviews.map((r) => {
+          const Logo = r.logo && logos[r.logo];
+          return (
+          <li>
+            <figure class="row review">
+              <span class="row__date review__logo" aria-hidden="true">
+                {Logo ? <Logo width={28} height={28} /> : <span class="review__initial">{r.model[0]}</span>}
+              </span>
+              <blockquote class="row__main">
+                <p class="row__title">{r.title}</p>
+                <p class="row__sub">{r.text}</p>
+              </blockquote>
+              <figcaption class="row__meta review__model">{r.model}</figcaption>
+            </figure>
+          </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</Shell>

@@ -1,0 +1,19 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import BlogList from "../../components/BlogList.astro";
+import { getPosts } from "../../lib/posts";
+import { url } from "../../lib/url";
+
+const posts = await getPosts();
+---
+
+<Shell title="Blog" description="Posts on web development and the tools I build.">
+  <Fragment slot="side">
+    <h1 class="side__title">Blog</h1>
+    <p class="side__lead">Posts on web development and the tools I build.</p>
+    <ul class="side__links" role="list">
+      <li><a href={url("rss.xml")}>Subscribe with RSS</a></li>
+    </ul>
+  </Fragment>
+  <BlogList posts={posts} all={posts} />
+</Shell>

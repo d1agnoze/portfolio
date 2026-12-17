@@ -1,0 +1,98 @@
+---
+import { render } from "astro:content";
+import Shell from "../../layouts/Shell.astro";
+import { getPosts, fmtDate, readingTime, type Post } from "../../lib/posts";
+import { url } from "../../lib/url";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, older: posts[i + 1], newer: posts[i - 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+}
+const { post, older, newer } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Shell title={post.data.title} description={post.data.description} type="article">
+  <Fragment slot="side">
+    <a class="label dim" href={url("blog")}>All posts</a>
+    <dl class="facts">
+      <dt>Date</dt>
+      <dd><time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time></dd>
+      {post.data.updated && (<><dt>Updated</dt><dd>{fmtDate(post.data.updated)}</dd></>)}
+      <dt>Read</dt>
+      <dd>{readingTime(post.body)} min</dd>
+      {
+        post.data.tags.length > 0 && (
+          <>
+            <dt>Tags</dt>
+            <dd>
+              {post.data.tags.map((t, i) => (
+                <>{i > 0 && ", "}<a href={url(`blog/tag/${t}`)}>{t}</a></>
+              ))}
+            </dd>
+          </>
+        )
+      }
+    </dl>
+    {
+      toc.length > 1 && (
+        <nav class="toc" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ul role="list">
+            {toc.map((h) => (
+              <li class={`depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </Fragment>
+
+  <article>
+    <header>
+      <h1 class="post__title">{post.data.title}</h1>
+      <p class="post__lead">{post.data.description}</p>
+    </header>
+    <div class="post__body prose" data-prose><Content /></div>
+  </article>
+
+  {
+    (older || newer) && (
+      <nav class="post__nav" aria-label="More posts">
+        <div class="bar"><span class="bar__title">More posts</span></div>
+        <ul class="rows" role="list">
+          {older && (
+            <li>
+              <a class="row" href={url(`blog/${older.id}`)} data-hotkey="[">
+                <span class="row__date"><kbd>[</kbd> Older</span>
+                <span class="row__main"><span class="row__title">{older.data.title}</span></span>
+                <span class="row__meta">{fmtDate(older.data.date)}</span>
+              </a>
+            </li>
+          )}
+          {newer && (
+            <li>
+              <a class="row" href={url(`blog/${newer.id}`)} data-hotkey="]">
+                <span class="row__date"><kbd>]</kbd> Newer</span>
+                <span class="row__main"><span class="row__title">{newer.data.title}</span></span>
+                <span class="row__meta">{fmtDate(newer.data.date)}</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
+    )
+  }
+</Shell>
