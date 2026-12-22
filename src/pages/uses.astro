@@ -1,0 +1,32 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { uses } from "../data/profile";
+import { url } from "../lib/url";
+---
+
+<Shell title="Uses" description="The hardware, software and tools I use every day.">
+  <Fragment slot="side">
+    <h1 class="side__title">Uses</h1>
+    <p class="side__lead">The tools I reach for every day.</p>
+    <p class="side__note">
+      How this site is built is on the <a class="link" href={url("colophon")}>colophon</a>. More pages like this one at
+      <a class="link" href="https://uses.tech">uses.tech</a>.
+    </p>
+  </Fragment>
+
+  {
+    uses.map((group) => (
+      <section class="section" aria-labelledby={`uses-${group.label.toLowerCase()}`}>
+        <div class="bar"><h2 class="bar__title" id={`uses-${group.label.toLowerCase()}`}>{group.label}</h2></div>
+        <dl class="entry kv-entry">
+          {group.items.map(([k, v]) => (
+            <div class="kv-row">
+              <dt class="entry__aside">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</Shell>

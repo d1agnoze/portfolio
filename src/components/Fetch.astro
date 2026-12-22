@@ -1,0 +1,44 @@
+---
+// neofetch for a person: the home sidebar under the name. Uptime, clock and status are filled in by src/scripts/life.ts.
+import { url, external } from "../lib/url";
+import { uptime } from "../scripts/life";
+import { profile, fetchLines, lastfm } from "../data/profile";
+
+interface Props {
+  /** Rows that link out; the n-th one also answers to the n key. */
+  links: { key: string; text: string; href: string }[];
+}
+const { links } = Astro.props;
+const swatches = ["#1c241c", "#3b4c3c", "#879687", "#e8efe6", "#6f9400", "#00ff41", "#c8ff00", "#f1ffc4"];
+---
+
+<section class="fetch" aria-label="System info, so to speak">
+  <dl class="fetch__kv">
+    {fetchLines.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    <div><dt>uptime</dt><dd data-uptime={profile.since}>{uptime(profile.since)}</dd></div>
+    <div data-js hidden><dt>local</dt><dd data-clock={profile.timeZone}></dd></div>
+    <div data-js hidden><dt>status</dt><dd data-status={profile.timeZone}></dd></div>
+    {
+      lastfm.user && lastfm.apiKey && (
+        <div data-lastfm-user={lastfm.user} data-lastfm-key={lastfm.apiKey} hidden>
+          <dt data-lastfm-label>music</dt>
+          <dd><a class="link" data-lastfm-track href={`https://www.last.fm/user/${lastfm.user}`}></a></dd>
+        </div>
+      )
+    }
+    <div><dt>now</dt><dd><a href={url("now")}>/now</a></dd></div>
+    {
+      links.map((l, i) => (
+        <div>
+          <dt>{l.key}</dt>
+          <dd>
+            <a href={l.href} {...external(l.href)} data-hotkey={String(i + 1)}>
+              <span class="key">{i + 1}</span> {l.text}
+            </a>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <div class="fetch__swatches" aria-hidden="true">{swatches.map((c) => <span style={`background:${c}`} />)}</div>
+</section>

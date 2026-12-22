@@ -1,0 +1,59 @@
+---
+// A year of GitHub contributions, fetched at build time. Renders nothing if GitHub can't be reached.
+import { contributions } from "../lib/github";
+import { profile } from "../data/profile";
+
+const days = await contributions(profile.github);
+const STEP = 14;
+const CELL = 11;
+const TOP = 18;
+
+const offset = days ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0;
+const cells = (days ?? []).map((d, i) => ({ ...d, col: Math.floor((i + offset) / 7), row: (i + offset) % 7 }));
+const cols = cells.length ? cells[cells.length - 1].col + 1 : 0;
+const total = cells.reduce((n, d) => n + d.count, 0);
+
+const months: { x: number; label: string }[] = [];
+for (const c of cells) {
+  const date = new Date(`${c.date}T00:00:00Z`);
+  if (date.getUTCDate() !== 1) continue;
+  const x = c.col * STEP;
+  if (months.length && x - months[months.length - 1].x < STEP * 3) continue;
+  months.push({ x, label: date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }) });
+}
+const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const github = `https://github.com/${profile.github}`;
+---
+
+{
+  days && (
+    <section class="section" aria-labelledby="activity">
+      <div class="bar">
+        <h2 class="bar__title" id="activity">Activity</h2>
+        <div class="bar__end"><a href={github}>GitHub</a></div>
+      </div>
+      <figure class="activity">
+        <div class="activity__scroll">
+          <svg
+            viewBox={`0 0 ${cols * STEP - (STEP - CELL)} ${TOP + 7 * STEP - (STEP - CELL)}`}
+            role="img"
+            aria-label={`${total} GitHub contributions between ${fmt(days[0].date)} and ${fmt(days[days.length - 1].date)}`}
+          >
+            {months.map((m) => <text x={m.x} y="10">{m.label}</text>)}
+            {cells.map((c) => (
+              <rect class={`lv${c.level}`} x={c.col * STEP} y={TOP + c.row * STEP} width={CELL} height={CELL}>
+                <title>{`${c.count || "No"} contribution${c.count === 1 ? "" : "s"} on ${fmt(c.date)}`}</title>
+              </rect>
+            ))}
+          </svg>
+        </div>
+        <figcaption>
+          <span>{total.toLocaleString("en-US")} contributions in the last year</span>
+          <span class="activity__legend" aria-hidden="true">
+            less {[0, 1, 2, 3, 4].map((l) => <i class={`lv${l}`} />)} more
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+  )
+}

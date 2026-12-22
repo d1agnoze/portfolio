@@ -1,0 +1,37 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { now } from "../data/profile";
+
+const updated = new Date(`${now.updated}T00:00:00Z`).toLocaleDateString("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<Shell title="Now" description="What I'm doing now: work, this site, and whatever else has my attention this month.">
+  <Fragment slot="side">
+    <h1 class="side__title">Now</h1>
+    <p class="side__lead">What I'd tell a friend I hadn't seen in a year.</p>
+    <dl class="facts">
+      <dt>Updated</dt>
+      <dd><time datetime={now.updated}>{updated}</time></dd>
+    </dl>
+    <p class="side__note">
+      A <a class="link" href="https://nownownow.com/about">/now page</a>, an idea from Derek Sivers.
+    </p>
+  </Fragment>
+
+  <section class="section" aria-labelledby="now">
+    <div class="bar"><h2 class="bar__title" id="now">This month</h2></div>
+    {
+      now.sections.map((s) => (
+        <div class="entry">
+          <div class="entry__aside">{s.label}</div>
+          <div class="entry__body"><p>{s.text}</p></div>
+        </div>
+      ))
+    }
+  </section>
+</Shell>

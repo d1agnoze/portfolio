@@ -1,5 +1,5 @@
 // A pixel drop of alien blood, drawn on a 12×11 grid.
-const art = [
+export const logoArt = [
   ".....##.....",
   ".....##.....",
   "....####....",
@@ -14,10 +14,10 @@ const art = [
 ];
 const fill: Record<string, string> = { "#": "#c8ff00", o: "#f1ffc4", s: "#6f9400" };
 
-export const logoSize = { w: art[0].length, h: art.length };
+export const logoSize = { w: logoArt[0].length, h: logoArt.length };
 
 /** SVG <rect> markup, with horizontal runs of one colour merged. */
-export const logoRects = art
+export const logoRects = logoArt
   .flatMap((row, y) => {
     const runs: string[] = [];
     let x = 0;

@@ -7,7 +7,7 @@ tags: [astro, meta]
 
 The first version of this site was a terminal you had to type into. It printed a few hundred lines of a real WSL kernel log, then dropped you at a prompt. It looked fun, but it hid everything behind commands. If you didn't know to type `display`, you saw nothing.
 
-This version keeps the keyboard and drops the act. Every page is a normal page with normal links, and the shortcuts are there if you want them.
+This version keeps the keyboard and drops the act. Every page is a normal page with normal links, and the shortcuts are there if you want them. The old terminal still boots at [/v1](/v1/), and its spirit lives on behind the <kbd>`</kbd> key.
 
 ## What changed
 

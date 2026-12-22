@@ -1,0 +1,46 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { url, external } from "../lib/url";
+import { profile, giscus } from "../data/profile";
+---
+
+<Shell title="Guestbook" description="Reviews from humans, to sit next to the ones the AI models wrote.">
+  <Fragment slot="side">
+    <h1 class="side__title">Guestbook</h1>
+    <p class="side__lead">The models got their say on the <a class="link" href={url()}>home page</a>. This one is for humans.</p>
+    <p class="side__note">Sign in with GitHub to leave a note. Entries live in the repo's Discussions.</p>
+  </Fragment>
+
+  <div class="bar"><h2 class="bar__title">Entries</h2></div>
+  {
+    giscus ? (
+      <div class="guestbook">
+        <script
+          is:inline
+          src="https://giscus.app/client.js"
+          data-repo={giscus.repo}
+          data-repo-id={giscus.repoId}
+          data-category={giscus.category}
+          data-category-id={giscus.categoryId}
+          data-mapping="specific"
+          data-term="Guestbook"
+          data-strict="1"
+          data-reactions-enabled="1"
+          data-emit-metadata="0"
+          data-input-position="top"
+          data-theme="transparent_dark"
+          data-lang="en"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          data-astro-rerun
+          async
+        ></script>
+      </div>
+    ) : (
+      <p class="empty">
+        The guestbook isn't open yet. Until then, say hi on{" "}
+        <a class="link" href={`https://github.com/${profile.github}`} {...external("https://github.com")}>GitHub</a>.
+      </p>
+    )
+  }
+</Shell>

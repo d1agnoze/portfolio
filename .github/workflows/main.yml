@@ -4,6 +4,9 @@ name: Deploy to Pages
 on:
   push:
     branches: ["prod"]
+  # nightly rebuild (00:00 in Vietnam) keeps the GitHub activity graph and uptime fresh
+  schedule:
+    - cron: "0 17 * * *"
   workflow_dispatch:
 
 permissions:

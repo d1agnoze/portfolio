@@ -33,9 +33,14 @@ Text goes here.
 
 | path | what |
 | --- | --- |
-| `src/data/profile.ts` | name, experience, education, skills, contact |
+| `src/data/profile.ts` | name, bio, experience, skills, contact; the fetch card, `/now`, `/uses`, Last.fm and guestbook settings |
 | `src/data/projects.ts` | projects |
 | `src/data/reviews.ts` | AI-written reviews on the home page (logos: `src/lib/llm-logos.ts`) |
 | `src/styles/global.css` | palette, type and every component style |
 | `src/scripts/app.ts` | keyboard shortcuts, the search palette, code-block copy buttons |
+| `src/scripts/console.ts` | the hidden console (press `` ` ``): commands live in the `commands` table |
+| `src/scripts/life.ts`, `sound.ts` | local clock, status and uptime in the sidebar, Last.fm, keyboard clicks |
+| `src/lib/github.ts` | the GitHub activity graph, read from github.com at build time (rebuilt nightly) |
+| `src/pages/og/[...key].png.ts` | share images, drawn as SVG and rendered to PNG with sharp |
+| `public/v1/` | the 2024 terminal site, built from commit `e22f0a9` with base `/v1/` (phone number removed) |
 | `astro.config.mjs` | `site`: the domain used for canonical URLs, RSS and the sitemap |

@@ -5,26 +5,26 @@
 import type { LogoKey } from "../lib/llm-logos";
 
 /** `logo` is a key from src/lib/llm-logos.ts; without one, the model's initial is shown. */
-export type Review = { model: string; logo?: LogoKey; title: string; text: string };
+export type Review = {
+  model: string;
+  logo?: LogoKey;
+  title: string;
+  text: string;
+};
 
 export const reviews: Review[] = [
   {
     model: "GPT-6.2",
     logo: "openai",
-    title: "Definitely Not a Global Variable",
-    text:
-      "Makes PostgreSQL run faster than some developers think. " +
-      "Believes even background jobs deserve equal opportunities, so naturally he engineered multi-tenant fairness. " +
-      "Ask him a simple backend question and you might get an architectural debate. " +
-      "Would hire, preferably with unlimited whiteboard space.",
+    title: "Certified Rabbit Hole Enjoyer",
+    text: "Starts debugging a timeout. Ends up questioning the entire infrastructure. Somehow, the timeout is fixed. Would trust in production.",
   },
   {
     model: "Claude Opus 5.5",
     logo: "claude",
-    title: "Clear taste, revealed one revision at a time",
+    title: "Terms of Pairing",
     text:
-      "Asked for a terminal, then for less terminal, and kept every keyboard shortcut. " +
-      "Rejects matrix rain on principle; accepts a palette called alien blood. " +
-      "Answers setup questions with “I know what to do.” Probably does. Would pair again.",
+      "By pairing with this developer you agree to questions before code, code before compliments, " +
+      "and never going against the style guide.",
   },
 ];

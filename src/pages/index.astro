@@ -2,38 +2,65 @@
 import Shell from "../layouts/Shell.astro";
 import ExperienceList from "../components/ExperienceList.astro";
 import SkillList from "../components/SkillList.astro";
-import { url, external } from "../lib/url";
-import { profile, contact } from "../data/profile";
+import Fetch from "../components/Fetch.astro";
+import Activity from "../components/Activity.astro";
+import { url } from "../lib/url";
+import { profile, contact, giscus } from "../data/profile";
 import { projects } from "../data/projects";
 import { reviews } from "../data/reviews";
 import { logos } from "../lib/llm-logos";
 
 const links = [
-  ...contact.filter((c) => c.href).map((c) => ({ label: c.name, href: c.href! })),
-  { label: "RSS", href: url("rss.xml") },
+  ...contact.filter((c) => c.href).map((c) => ({ key: c.label, text: c.text.split("/").pop()!, href: c.href! })),
+  { key: "rss", text: "rss.xml", href: url("rss.xml") },
 ];
 ---
 
 <Shell>
   <Fragment slot="side">
     <h1 class="side__title">{profile.name}</h1>
-    <p class="side__lead">Web developer.</p>
-    <ul class="side__links" role="list">
-      {
-        links.map((l, i) => (
-          <li>
-            <a href={l.href} {...external(l.href)} data-hotkey={String(i + 1)}>
-              <span class="key">{i + 1}</span> {l.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <p class="side__lead">{profile.role}</p>
+    <Fetch links={links} />
   </Fragment>
 
   <section class="section" aria-labelledby="bio">
-    <div class="bar"><h2 class="bar__title" id="bio">Bio</h2></div>
+    <div class="bar">
+      <h2 class="bar__title" id="bio">Bio</h2>
+      <div class="bar__end"><a href={url("now")}>Now</a><a href={url("uses")}>Uses</a></div>
+    </div>
     <div class="bio"><div class="bio__quote">{profile.description.map((d) => <p>{d}</p>)}</div></div>
+  </section>
+
+  <Activity />
+
+  <section class="section" aria-labelledby="reviews">
+    <div class="bar">
+      <h2 class="bar__title" id="reviews">Reviews</h2>
+      {giscus && <div class="bar__end"><a href={url("guestbook")}>Leave one</a></div>}
+    </div>
+    <ul class="reviews" role="list">
+      {
+        reviews.map((r) => {
+          const Logo = r.logo && logos[r.logo];
+          return (
+            <li>
+              <figure class="review">
+                <figcaption class="review__by">
+                  <span class="review__logo" aria-hidden="true">
+                    {Logo ? <Logo width={20} height={20} /> : <span class="review__initial">{r.model[0]}</span>}
+                  </span>
+                  {r.model}
+                </figcaption>
+                <blockquote>
+                  <p class="review__title">{r.title}</p>
+                  <p class="review__text">{r.text}</p>
+                </blockquote>
+              </figure>
+            </li>
+          );
+        })
+      }
+    </ul>
   </section>
 
   <section class="section" aria-labelledby="experience">
@@ -72,30 +99,4 @@ const links = [
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="reviews">
-    <div class="bar">
-      <h2 class="bar__title" id="reviews">Reviews</h2>
-    </div>
-    <ul class="rows" role="list">
-      {
-        reviews.map((r) => {
-          const Logo = r.logo && logos[r.logo];
-          return (
-          <li>
-            <figure class="row review">
-              <span class="row__date review__logo" aria-hidden="true">
-                {Logo ? <Logo width={28} height={28} /> : <span class="review__initial">{r.model[0]}</span>}
-              </span>
-              <blockquote class="row__main">
-                <p class="row__title">{r.title}</p>
-                <p class="row__sub">{r.text}</p>
-              </blockquote>
-              <figcaption class="row__meta review__model">{r.model}</figcaption>
-            </figure>
-          </li>
-          );
-        })
-      }
-    </ul>
-  </section>
 </Shell>

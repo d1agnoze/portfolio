@@ -1,4 +1,8 @@
 import { navigate } from "astro:transitions/client";
+import { openConsole, consoleOpen, wireConsole } from "./console";
+import { click, soundOn, setSound, syncSound } from "./sound";
+import { tick, nowPlaying } from "./life";
+import { crtOn, setCrt, syncCrt, wireCrtCursor } from "./crt";
 
 type Item = { group: string; label: string; hint?: string; href: string; keywords?: string };
 
@@ -10,14 +14,21 @@ const isTyping = (t: EventTarget | null) =>
 
 const isExternal = (href: string) => /^https?:\/\//.test(href) && new URL(href).host !== location.host;
 
+const isArchive = (href: string) => /^\/v1(\/|$)/.test(new URL(href, location.href).pathname);
+
 function go(href: string) {
-  if (isExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
+  if (href === "#console") openConsole();
+  else if (href === "#sound") setSound(!soundOn());
+  else if (href === "#crt") setCrt(!crtOn());
+  else if (isExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
+  else if (isArchive(href)) location.href = href;
   else navigate(href);
 }
 
-/** Off-site links (incl. ones written in posts) open in a new tab. */
-function wireExternalLinks() {
-  document.querySelectorAll<HTMLAnchorElement>("a[href^='http']").forEach((a) => {
+/** Off-site links (incl. ones written in posts) open in a new tab; the 2024 archive gets a full page load. */
+function wireLinks() {
+  document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+    if (isArchive(a.href)) a.dataset.astroReload = "";
     if (!isExternal(a.href)) return;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -183,6 +194,17 @@ function move(dir: 1 | -1) {
 }
 
 /* ── global keys ───────────────────────────────────────── */
+// clicks for every key press, when the visitor has turned sound on
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !soundOn()) return;
+    if (e.key.length === 1 || e.key === "Backspace") click();
+    else if (e.key === "Enter") click("enter");
+  },
+  { capture: true },
+);
+
 document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -190,8 +212,12 @@ document.addEventListener("keydown", (e) => {
     return dialog?.open ? dialog.close() : openPalette();
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
-  if (palette()?.open || isTyping(e.target)) return;
+  if (palette()?.open || consoleOpen() || isTyping(e.target)) return;
 
+  if (e.key === "`" || e.key === "~" || e.code === "Backquote") {
+    e.preventDefault();
+    return openConsole();
+  }
   const key = e.key.toLowerCase();
   if (key === "/" || key === "s") {
     e.preventDefault();
@@ -246,7 +272,26 @@ document.addEventListener("astro:page-load", () => {
       openPalette();
     }),
   );
+  document.querySelectorAll("[data-action=console]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      openConsole();
+    }),
+  );
+  document.querySelectorAll("[data-action=sound]").forEach((b) => b.addEventListener("click", () => setSound(!soundOn())));
+  document.querySelectorAll("[data-action=crt]").forEach((b) => b.addEventListener("click", () => setCrt(!crtOn())));
+  syncSound();
+  syncCrt();
   wirePalette();
+  wireConsole();
   wireCodeBlocks();
-  wireExternalLinks();
+  wireLinks();
+  tick();
+  nowPlaying();
 });
+
+// ClientRouter copies the new page's <html> attributes over ours; put CRT mode back before it paints.
+document.addEventListener("astro:after-swap", syncCrt);
+wireCrtCursor();
+
+setInterval(tick, 30_000);

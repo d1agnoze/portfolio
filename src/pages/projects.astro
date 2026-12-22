@@ -22,6 +22,11 @@ import { projects } from "../data/projects";
           <h2 class="entry__title entry__title--big" id={`${p.slug}-name`}>{p.name}</h2>
           <p class="row__sub">{p.summary}</p>
           <p>{p.description}</p>
+          {p.highlights && (
+            <ul class="highlights">
+              {p.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+          )}
           {(p.stack.length > 0 || p.details.length > 0) && (
             <p class="entry__meta">
               {[...p.details.map(([k, v]) => `${k}: ${v}`), ...(p.stack.length ? [`stack: ${p.stack.join(", ")}`] : [])].join("   ")}
