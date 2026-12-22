@@ -175,4 +175,10 @@ export const contact: {
     text: "linkedin.com/in/vuong-dac",
     href: "https://www.linkedin.com/in/vuong-dac-65b0732b0",
   },
+  {
+    label: "email",
+    name: "Email",
+    text: "vuongdac202@gmail.com",
+    href: "mailto:vuongdac202@gmail.com",
+  },
 ];

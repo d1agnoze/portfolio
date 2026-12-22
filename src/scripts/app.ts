@@ -21,7 +21,7 @@ function go(href: string) {
   else if (href === "#sound") setSound(!soundOn());
   else if (href === "#crt") setCrt(!crtOn());
   else if (isExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
-  else if (isArchive(href)) location.href = href;
+  else if (isArchive(href) || href.startsWith("mailto:")) location.href = href;
   else navigate(href);
 }
 
