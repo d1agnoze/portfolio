@@ -1,30 +1,46 @@
-# React + TypeScript + Vite
+# vdac
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal site and blog with a keyboard-friendly, terminal-flavoured design. Built with [Astro](https://astro.build) and deployed to GitHub Pages from the `prod` branch.
 
-Currently, two official plugins are available:
+## Develop
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Needs Node 24 (see `.nvmrc`).
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+```sh
+npm install
+npm run dev       # http://localhost:4321/
+npm run build     # type-checks, then builds to dist/
+npm run preview   # serves dist/
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+## Write a post
+
+Add a Markdown (`.md`) or MDX (`.mdx`) file to `src/content/blog/`. The file name becomes the URL: `my-post.md` is served at `/blog/my-post/`.
+
+```md
+---
+title: My post
+description: One sentence for the post list, RSS and search results.
+date: 2026-12-17
+tags: [astro, go]
+draft: true # optional: drafts show in dev only
+---
+
+Text goes here.
+```
+
+## Where things live
+
+| path | what |
+| --- | --- |
+| `src/data/profile.ts` | name, bio, experience, skills, contact; the fetch card, `/now`, `/uses`, Last.fm and guestbook settings |
+| `src/data/projects.ts` | projects |
+| `src/data/reviews.ts` | AI-written reviews on the home page (logos: `src/lib/llm-logos.ts`) |
+| `src/styles/global.css` | palette, type and every component style |
+| `src/scripts/app.ts` | keyboard shortcuts, the search palette, code-block copy buttons |
+| `src/scripts/console.ts` | the hidden console (press `` ` ``): commands live in the `commands` table |
+| `src/scripts/life.ts`, `sound.ts` | local clock, status and uptime in the sidebar, Last.fm, keyboard clicks |
+| `src/lib/github.ts` | the GitHub activity graph, read from github.com at build time (rebuilt nightly) |
+| `src/pages/og/[...key].png.ts` | share images, drawn as SVG and rendered to PNG with sharp |
+| `public/v1/` | the 2024 terminal site, built from commit `e22f0a9` with base `/v1/` (phone number removed) |
+| `astro.config.mjs` | `site`: the domain used for canonical URLs, RSS and the sitemap |

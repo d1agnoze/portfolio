@@ -1,0 +1,26 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { url } from "../lib/url";
+---
+
+<Shell title="Page not found">
+  <Fragment slot="side">
+    <h1 class="side__title">404</h1>
+    <p class="side__lead">There's no page at <span class="mono" data-missing>this address</span>. The link may be old, or the page moved.</p>
+  </Fragment>
+
+  <div class="bar"><span class="bar__title">Try one of these</span></div>
+  <ul class="rows" role="list">
+    <li><a class="row" href={url()}><span class="row__date">/</span><span class="row__main"><span class="row__title">Home</span></span></a></li>
+    <li><a class="row" href={url("blog")}><span class="row__date">/blog</span><span class="row__main"><span class="row__title">Blog</span></span></a></li>
+    <li><a class="row" href={url("projects")}><span class="row__date">/projects</span><span class="row__main"><span class="row__title">Projects</span></span></a></li>
+    <li data-js hidden><button class="row" type="button" data-action="search"><span class="row__date"><kbd>/</kbd></span><span class="row__main"><span class="row__title">Search the site</span></span></button></li>
+  </ul>
+</Shell>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const el = document.querySelector("[data-missing]");
+    if (el && location.pathname !== "/404.html") el.textContent = location.pathname;
+  });
+</script>

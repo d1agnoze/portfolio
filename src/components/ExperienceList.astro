@@ -1,0 +1,16 @@
+---
+import { experience } from "../data/profile";
+---
+
+{
+  experience.map((e) => (
+    <div class="entry">
+      <div class="entry__aside">{e.period}</div>
+      <div class="entry__body">
+        <h3 class="entry__title">{e.title}, {e.company}</h3>
+        {e.notes.map((n) => <p>{n}</p>)}
+        <p class="entry__meta">{e.stack.join(", ")}</p>
+      </div>
+    </div>
+  ))
+}

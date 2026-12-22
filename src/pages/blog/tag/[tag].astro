@@ -1,0 +1,33 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import BlogList from "../../../components/BlogList.astro";
+import { getPosts, allTags, type Post } from "../../../lib/posts";
+import { url } from "../../../lib/url";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return allTags(posts).map((tag) => ({
+    params: { tag },
+    props: { tag, all: posts, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  all: Post[];
+  posts: Post[];
+}
+const { tag, all, posts } = Astro.props;
+---
+
+<Shell title={`Posts tagged ${tag}`} description={`Posts about ${tag}.`}>
+  <Fragment slot="side">
+    <h1 class="side__title">Blog</h1>
+    <p class="side__lead">Posts tagged “{tag}”.</p>
+    <ul class="side__links" role="list">
+      <li><a href={url("blog")}>All posts</a></li>
+      <li><a href={url("rss.xml")}>Subscribe with RSS</a></li>
+    </ul>
+  </Fragment>
+  <BlogList posts={posts} all={all} tag={tag} />
+</Shell>

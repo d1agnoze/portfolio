@@ -1,0 +1,56 @@
+---
+// The hidden console: press ` (backtick) anywhere. Logic lives in src/scripts/console.ts.
+import { getPosts } from "../lib/posts";
+import { url } from "../lib/url";
+import { logoArt } from "../lib/logo";
+import { profile, fetchLines, now, contact, giscus } from "../data/profile";
+import { projects } from "../data/projects";
+
+const posts = await getPosts();
+const pages: [string, string, string][] = [
+  ["home", url(), "start here"],
+  ["blog", url("blog"), "posts"],
+  ["projects", url("projects"), "things I've built"],
+  ["about", url("about"), "CV and contact"],
+  ["now", url("now"), "what I'm doing this month"],
+  ["uses", url("uses"), "my setup"],
+  ["colophon", url("colophon"), "how this site is made"],
+  ...(giscus ? [["guestbook", url("guestbook"), "leave a review"] as [string, string, string]] : []),
+  ["v1", url("v1"), "this site in 2024, a fake terminal"],
+];
+
+const data = {
+  user: `${profile.handle}@${profile.host}`,
+  name: profile.name,
+  role: profile.role,
+  bio: profile.description,
+  since: profile.since,
+  timeZone: profile.timeZone,
+  logo: logoArt,
+  fetch: fetchLines,
+  now: { updated: now.updated, sections: now.sections },
+  contact: contact.filter((c) => c.href).map((c) => ({ name: c.name, text: c.text, href: c.href })),
+  targets: [
+    ...pages.map(([name, href, note]) => ({ name, href, note, kind: "page" })),
+    ...projects.map((p) => ({ name: `projects/${p.slug}`, href: url(`projects#${p.slug}`), note: p.summary, kind: "project" })),
+    ...posts.map((p) => ({ name: `blog/${p.id}`, href: url(`blog/${p.id}`), note: p.data.title, kind: "post" })),
+  ],
+};
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+---
+
+<dialog class="console" id="console" aria-label="Console">
+  <div class="console__out" id="console-out" role="log" aria-live="polite"></div>
+  <label class="console__line">
+    <span class="console__prompt" id="console-prompt">{data.user}:~$</span>
+    <input
+      id="console-in"
+      type="text"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label="Command. Type help for a list."
+    />
+  </label>
+  <script type="application/json" id="console-data" set:html={json} />
+</dialog>

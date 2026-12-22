@@ -1,0 +1,44 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { external } from "../lib/url";
+import { projects } from "../data/projects";
+---
+
+<Shell title="Projects" description="Things I've built at work and on my own.">
+  <Fragment slot="side">
+    <h1 class="side__title">Projects</h1>
+    <p class="side__lead">Things I've built at work and on my own.</p>
+  </Fragment>
+
+  <div class="bar"><span class="bar__title">{projects.length} projects</span></div>
+  {
+    projects.map((p) => (
+      <section class="entry" id={p.slug} aria-labelledby={`${p.slug}-name`}>
+        <div class="entry__aside">
+          {p.years && <div>{p.years}</div>}
+          <div>{p.kind}</div>
+        </div>
+        <div class="entry__body">
+          <h2 class="entry__title entry__title--big" id={`${p.slug}-name`}>{p.name}</h2>
+          <p class="row__sub">{p.summary}</p>
+          <p>{p.description}</p>
+          {p.highlights && (
+            <ul class="highlights">
+              {p.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+          )}
+          {(p.stack.length > 0 || p.details.length > 0) && (
+            <p class="entry__meta">
+              {[...p.details.map(([k, v]) => `${k}: ${v}`), ...(p.stack.length ? [`stack: ${p.stack.join(", ")}`] : [])].join("   ")}
+            </p>
+          )}
+          {p.links.length > 0 && (
+            <p class="entry__links">
+              {p.links.map((l) => <a class="link" href={l.href} {...external(l.href)}>{l.label}</a>)}
+            </p>
+          )}
+        </div>
+      </section>
+    ))
+  }
+</Shell>

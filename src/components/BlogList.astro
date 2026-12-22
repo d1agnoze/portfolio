@@ -1,0 +1,24 @@
+---
+import PostRows from "./PostRows.astro";
+import { allTags, type Post } from "../lib/posts";
+import { url } from "../lib/url";
+
+interface Props {
+  posts: Post[];
+  all: Post[];
+  tag?: string;
+}
+const { posts, all, tag } = Astro.props;
+const tags = allTags(all);
+---
+
+<div class="bar">
+  <nav class="tabs" aria-label="Filter by tag">
+    <a href={url("blog")} aria-current={!tag ? "page" : undefined}>All</a>
+    {tags.map((t) => <a href={url(`blog/tag/${t}`)} aria-current={t === tag ? "page" : undefined}>{t}</a>)}
+  </nav>
+  <div class="bar__end">
+    <button type="button" data-action="search" data-js hidden><span class="key">S</span> Search</button>
+  </div>
+</div>
+{posts.length ? <PostRows posts={posts} feature={!tag} /> : <p class="empty">No posts yet.</p>}

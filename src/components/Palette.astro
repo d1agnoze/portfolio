@@ -1,0 +1,70 @@
+---
+import { getPosts, fmtDate } from "../lib/posts";
+import { url } from "../lib/url";
+import { contact, giscus } from "../data/profile";
+import { projects } from "../data/projects";
+
+type Item = { group: string; label: string; hint?: string; href: string; keywords?: string };
+
+const posts = await getPosts();
+const items: Item[] = [
+  { group: "Pages", label: "Home", hint: "H", href: url() },
+  { group: "Pages", label: "Blog", hint: "B", href: url("blog") },
+  { group: "Pages", label: "Projects", hint: "P", href: url("projects") },
+  { group: "Pages", label: "About", hint: "A", href: url("about") },
+  { group: "Pages", label: "Contact", href: url("about#contact") },
+  { group: "Pages", label: "Now", hint: "what I'm doing this month", href: url("now") },
+  { group: "Pages", label: "Uses", hint: "my setup", href: url("uses") },
+  { group: "Pages", label: "Colophon", hint: "how this site is made", href: url("colophon") },
+  ...(giscus ? [{ group: "Pages", label: "Guestbook", hint: "leave a review", href: url("guestbook") }] : []),
+  { group: "Pages", label: "2024 site", hint: "the old fake terminal", href: url("v1"), keywords: "v1 archive terminal" },
+  { group: "Actions", label: "Open console", hint: "`", href: "#console", keywords: "terminal shell command" },
+  { group: "Actions", label: "Toggle keyboard sound", href: "#sound", keywords: "audio click mute" },
+  { group: "Actions", label: "Toggle CRT effect", hint: "C", href: "#crt", keywords: "retro monitor screen" },
+  ...posts.map((p) => ({
+    group: "Posts",
+    label: p.data.title,
+    hint: fmtDate(p.data.date),
+    href: url(`blog/${p.id}`),
+    keywords: `${p.data.tags.join(" ")} ${p.data.description}`,
+  })),
+  ...projects.map((p) => ({
+    group: "Projects",
+    label: p.name,
+    hint: p.summary,
+    href: url(`projects#${p.slug}`),
+    keywords: p.stack.join(" "),
+  })),
+  ...contact
+    .filter((c) => c.href)
+    .map((c) => ({ group: "Links", label: c.name, hint: c.text, href: c.href! })),
+  { group: "Links", label: "RSS feed", hint: "rss.xml", href: url("rss.xml") },
+];
+const index = JSON.stringify(items).replace(/</g, "\\u003c");
+---
+
+<dialog class="palette" id="palette" aria-label="Search">
+  <div class="palette__field">
+    <span aria-hidden="true">/</span>
+    <input
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="palette-list"
+      aria-autocomplete="list"
+      aria-label="Search posts, projects and pages"
+      placeholder="Search posts, projects and pages"
+      autocomplete="off"
+      spellcheck="false"
+      autofocus
+    />
+    <kbd>Esc</kbd>
+  </div>
+  <ul class="palette__list" id="palette-list" role="listbox"></ul>
+  <div class="palette__foot" aria-hidden="true">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> move</span>
+    <span><kbd>Enter</kbd> open</span>
+    <span><kbd>Esc</kbd> close</span>
+  </div>
+  <script type="application/json" id="palette-index" set:html={index} />
+</dialog>

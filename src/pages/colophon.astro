@@ -1,0 +1,101 @@
+---
+import Shell from "../layouts/Shell.astro";
+import { url, external } from "../lib/url";
+import { build } from "../lib/build";
+import { profile } from "../data/profile";
+
+const built = build.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: profile.timeZone });
+const colours: [string, string, string][] = [
+  ["background", "#161d16", "a dark that is still green"],
+  ["text", "#e8efe6", "headings and anything you should read first"],
+  ["matrix", "#00ff41", "code"],
+  ["alien blood", "#c8ff00", "focus, selection and the one button"],
+];
+const keys: [string, string][] = [
+  ["/ or S, Ctrl K", "search"],
+  ["H B P A", "home, blog, projects, about"],
+  ["J / K", "move down or up a list; Enter opens"],
+  ["1 to 4", "links in the home sidebar"],
+  ["[ / ]", "older or newer post"],
+  ["`", "the console"],
+];
+---
+
+<Shell title="Colophon" description="How this site is made: stack, type, colours, keys and history.">
+  <Fragment slot="side">
+    <h1 class="side__title">Colophon</h1>
+    <p class="side__lead">How this site is made.</p>
+    <dl class="facts">
+      <dt>Build</dt>
+      <dd><a class="link" href={build.url} {...external(build.url)}>{build.short || "local"}</a></dd>
+      <dt>Built</dt>
+      <dd>{built}</dd>
+      <dt>Engine</dt>
+      <dd>{Astro.generator}</dd>
+    </dl>
+  </Fragment>
+
+  <section class="section" aria-labelledby="stack">
+    <div class="bar"><h2 class="bar__title" id="stack">Stack</h2></div>
+    <dl class="entry kv-entry">
+      <div class="kv-row"><dt class="entry__aside">Framework</dt><dd>Astro, static pages, no UI framework. A little client script for the keys, search, the console and the clock in the sidebar.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Content</dt><dd>Markdown and MDX files in the repo; code is highlighted by Shiki with a custom theme called acid.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Hosting</dt><dd>GitHub Pages, deployed from the <code class="mono">prod</code> branch by GitHub Actions and rebuilt every night, so the activity graph stays current.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Share cards</dt><dd>Drawn as SVG and turned into PNG with sharp at build time, one per post.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Source</dt><dd><a class="link" href={profile.repo} {...external(profile.repo)}>{profile.repo.replace("https://", "")}</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="type">
+    <div class="bar"><h2 class="bar__title" id="type">Type and colour</h2></div>
+    <dl class="entry kv-entry">
+      <div class="kv-row"><dt class="entry__aside">Typeface</dt><dd>OpenMono (SIL OFL 1.1), subset to Latin and Vietnamese, for everything.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Logo</dt><dd>A pixel drop of alien blood on a 12 × 11 grid.</dd></div>
+      {
+        colours.map(([name, hex, use]) => (
+          <div class="kv-row">
+            <dt class="entry__aside">{name}</dt>
+            <dd><span class="swatch" style={`background:${hex}`} aria-hidden="true" /> <code class="mono">{hex}</code> <span class="dim">{use}</span></dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="keys">
+    <div class="bar"><h2 class="bar__title" id="keys">Keys</h2></div>
+    <dl class="entry kv-entry">
+      {keys.map(([k, v]) => <div class="kv-row"><dt class="entry__aside">{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="made">
+    <div class="bar"><h2 class="bar__title" id="made">Made with</h2></div>
+    <div class="entry">
+      <div class="entry__aside">Agents</div>
+      <div class="entry__body">
+        <p>Built with AI coding agents in the loop, mostly Claude Code and Codex. The reviews on the home page were written by the models themselves.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="history">
+    <div class="bar"><h2 class="bar__title" id="history">History</h2></div>
+    <div class="entry">
+      <div class="entry__aside">2024</div>
+      <div class="entry__body">
+        <h3 class="entry__title">v1, a fake terminal</h3>
+        <p>React and react-terminal. It printed a real WSL kernel log, then waited for you to type a command.</p>
+        <p class="entry__links"><a class="link" href={url("v1")} data-astro-reload>Boot it up</a></p>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="entry__aside">2026</div>
+      <div class="entry__body">
+        <h3 class="entry__title">v2, this one</h3>
+        <p>Real pages, same keyboard. The terminal survives as a console behind the backtick key.</p>
+        <p class="entry__links"><a class="link" href={url("blog/hello-world")}>Why it changed</a></p>
+      </div>
+    </div>
+  </section>
+</Shell>

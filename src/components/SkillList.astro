@@ -1,0 +1,7 @@
+---
+import { skills } from "../data/profile";
+---
+
+<dl class="entry kv-entry">
+  {skills.map(([k, v]) => (<div class="kv-row"><dt class="entry__aside">{k}</dt><dd>{v}</dd></div>))}
+</dl>

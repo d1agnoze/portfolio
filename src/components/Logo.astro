@@ -1,0 +1,10 @@
+---
+import { logoRects, logoSize } from "../lib/logo";
+---
+
+<svg
+  viewBox={`0 0 ${logoSize.w} ${logoSize.h}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  set:html={logoRects}
+/>
