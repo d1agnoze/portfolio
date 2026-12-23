@@ -7,10 +7,10 @@ export type Card = { key: string; kicker: string; title: string; text: string };
 export async function cards(): Promise<Card[]> {
   const posts = await getPosts();
   return [
-    { key: "site", kicker: "vdac.id.vn", title: profile.name.replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}/gu, "").trim(), text: profile.role },
+    { key: "site", kicker: "vdac.dev", title: profile.name.replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}/gu, "").trim(), text: profile.role },
     ...posts.map((p) => ({
       key: `blog/${p.id}`,
-      kicker: `vdac.id.vn / blog · ${fmtDate(p.data.date)}`,
+      kicker: `vdac.dev / blog · ${fmtDate(p.data.date)}`,
       title: p.data.title,
       text: p.data.description,
     })),
