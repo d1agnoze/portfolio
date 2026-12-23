@@ -49,6 +49,7 @@ const ogImage = new URL(url(`og/${await cardFor(Astro.url.pathname)}.png`), Astr
     <ClientRouter />
   </head>
   <body>
+    <slot name="boot" />
     <a class="visually-hidden skip" href="#main">Skip to content</a>
     <Header />
     <div class="layout">

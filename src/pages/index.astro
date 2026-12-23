@@ -1,5 +1,6 @@
 ---
 import Shell from "../layouts/Shell.astro";
+import Boot from "../components/Boot.astro";
 import ExperienceList from "../components/ExperienceList.astro";
 import SkillList from "../components/SkillList.astro";
 import Fetch from "../components/Fetch.astro";
@@ -17,6 +18,7 @@ const links = [
 ---
 
 <Shell>
+  <Boot slot="boot" />
   <Fragment slot="side">
     <h1 class="side__title">{profile.name}</h1>
     <p class="side__lead">{profile.role}</p>

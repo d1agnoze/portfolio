@@ -509,3 +509,24 @@ html:is(.crt-power-on, .crt-power-off) .crt-power { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .crt-cursor > i { display: none; } }
 @media print { .crt-cursor { display: none !important; } }
+
+/* ── boot sequence (home page, full loads, CRT mode): over the page, under the glass and its cursor ── */
+/* VT323 (SIL OFL 1.1) is drawn on a 16px grid, so whole multiples of 16px keep its pixels sharp. Latin subset. */
+@font-face { font-family: "VT323"; src: url("/fonts/VT323-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+.boot { position: fixed; inset: 0; z-index: 59; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #0b160c, #020402 85%); }
+.boot__log {
+  position: absolute; inset: 1.5rem 1.75rem; overflow: hidden;
+  font: 400 32px/1 "VT323", var(--mono); color: #c9f7cb; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none;
+  text-shadow: -1.5px 0 rgb(255 30 90 / 0.5), 1.5px 0 rgb(30 170 255 / 0.5), 0 0 4px rgb(0 255 65 / 0.6), 0 0 16px rgb(0 255 65 / 0.45);
+  animation: crt-slip 2.3s steps(1) infinite;
+}
+.boot__log::after { content: ""; display: inline-block; width: 0.4em; height: 0.8em; background: currentColor; box-shadow: 0 0 12px rgb(0 255 65 / 0.6); animation: boot-blink 0.5s steps(1) infinite; }
+/* scanlines, and the bright refresh band rolling down the tube */
+.boot::before, .boot::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.boot::before { background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.42) 2px 4px); }
+.boot::after { height: 30%; background: linear-gradient(to bottom, transparent, rgb(160 255 170 / 0.09) 85%, transparent); animation: boot-roll 2.6s linear infinite; }
+@keyframes boot-blink { 50% { opacity: 0; } }
+@keyframes boot-roll { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
+html:has(.boot:not([hidden])) { overflow: hidden; }
+@media (max-width: 640px) { .boot__log { inset: 1.25rem; font-size: 24px; } }
+@media print { .boot { display: none; } }
