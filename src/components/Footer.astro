@@ -12,22 +12,27 @@ const pages = [
   ...(giscus ? [{ label: "Guestbook", href: url("guestbook") }] : []),
   { label: "2024", href: url("v1") },
 ];
+const keys: [string[], string][] = [
+  [["/"], "search"],
+  [["J", "K"], "move"],
+  [["H", "B", "P", "A"], "go"],
+];
 ---
 
 <footer class="site-footer">
   <div></div>
   <div class="site-footer__inner">
-    <span>© {year} {profile.name}</span>
-    {pages.map((p) => <a href={p.href}>{p.label}</a>)}
-    <a href={url("rss.xml")}>RSS</a>
-    {social.map((s) => <a href={s.href} {...external(s.href)}>{s.name}</a>)}
-    <span class="site-footer__keys">
-      <kbd>/</kbd> search &nbsp; <kbd>J</kbd> <kbd>K</kbd> move &nbsp; <kbd>H</kbd> <kbd>B</kbd> <kbd>P</kbd> <kbd>A</kbd> go
-      &nbsp; <button type="button" data-action="console"><kbd>`</kbd> console</button>
-    </span>
-    <span class="site-footer__build">
-      build <a href={build.url} {...external(build.url)}>{build.short || "local"}</a>
+    <div class="site-footer__row">
+      <span>© {year} {profile.name}</span>
+      {pages.map((p) => <a href={p.href}>{p.label}</a>)}
+      <a href={url("rss.xml")}>RSS</a>
+      {social.map((s) => <a href={s.href} {...external(s.href)}>{s.name}</a>)}
+    </div>
+    <div class="site-footer__row">
+      {keys.map(([caps, label]) => <span class="site-footer__key">{caps.map((k) => <kbd>{k}</kbd>)}{label}</span>)}
+      <button class="site-footer__key" type="button" data-action="console"><kbd>`</kbd>console</button>
+      <span>build <a href={build.url} {...external(build.url)}>{build.short || "local"}</a></span>
       <button type="button" data-action="sound" aria-pressed="false" data-js hidden>sound off</button>
-    </span>
+    </div>
   </div>
 </footer>
