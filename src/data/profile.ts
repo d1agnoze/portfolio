@@ -41,7 +41,7 @@ export const now = {
     },
     {
       label: "This site",
-      text: "Rebuilt in December 2026 with Astro, set in OpenMono, every page reachable from the keyboard. This page, /uses and the colophon are new. The 2024 terminal version lives on at /v1.",
+      text: "Rebuilt in December 2026 with Astro, set in OpenMono, every page reachable from the keyboard. This page, /uses and the colophon are new.",
     },
     // TODO(vdac): add what only you know, e.g.
     // { label: "Learning", text: "…" }, { label: "Reading", text: "…" }, { label: "Tinkering", text: "…" },

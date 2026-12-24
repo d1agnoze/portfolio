@@ -45,5 +45,4 @@ Text goes here.
 | `src/scripts/boot-log.ts` | plays the kernel log, for the boot sequence and for the 3D computer when it starts up |
 | `src/lib/github.ts` | the GitHub activity graph, read from github.com at build time (rebuilt nightly) |
 | `src/pages/og/[...key].png.ts` | share images, drawn as SVG and rendered to PNG with sharp |
-| `public/v1/` | the 2024 terminal site, built from commit `e22f0a9` with base `/v1/` (phone number removed) |
 | `astro.config.mjs` | `site`: the domain used for canonical URLs, RSS and the sitemap |

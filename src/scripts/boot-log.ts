@@ -15,7 +15,7 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 /** Plays the log in a .boot__log. Taking the element off the page stops it. `ready` holds back the first line. */
 export async function playBootLog(screen: HTMLElement, ready?: () => Promise<unknown>) {
   const [text] = await Promise.all([
-    fetch(url("v1/boot_log.txt"), { signal: AbortSignal.timeout(2000) }).then((res) => (res.ok ? res.text() : Promise.reject(res.status))),
+    fetch(url("boot_log.txt"), { signal: AbortSignal.timeout(2000) }).then((res) => (res.ok ? res.text() : Promise.reject(res.status))),
     Promise.race([document.fonts.load("32px VT323"), sleep(1000)]),
     ready?.(),
   ]);

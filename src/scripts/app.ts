@@ -14,8 +14,6 @@ const isTyping = (t: EventTarget | null) =>
 
 const isExternal = (href: string) => /^https?:\/\//.test(href) && new URL(href).host !== location.host;
 
-const isArchive = (href: string) => /^\/v1(\/|$)/.test(new URL(href, location.href).pathname);
-
 async function stepBack() {
   const buttons = document.querySelectorAll<HTMLElement>("[data-action=machine]");
   buttons.forEach((b) => b.setAttribute("aria-busy", "true"));
@@ -36,14 +34,13 @@ function go(href: string) {
   else if (href === "#sound") setSound(!soundOn());
   else if (href === "#crt") setCrt(!crtOn());
   else if (isExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
-  else if (isArchive(href) || href.startsWith("mailto:")) location.href = href;
+  else if (href.startsWith("mailto:")) location.href = href;
   else navigate(href);
 }
 
-/** Off-site links (incl. ones written in posts) open in a new tab; the 2024 archive gets a full page load. */
+/** Off-site links (incl. ones written in posts) open in a new tab. */
 function wireLinks() {
   document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
-    if (isArchive(a.href)) a.dataset.astroReload = "";
     if (!isExternal(a.href)) return;
     a.target = "_blank";
     a.rel = "noopener noreferrer";

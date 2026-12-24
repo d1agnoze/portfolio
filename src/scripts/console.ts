@@ -49,10 +49,7 @@ function print(...parts: Part[]): HTMLElement {
     const node = document.createElement(p.href ? "a" : "span");
     node.textContent = p.text;
     if (p.cls) node.className = p.cls;
-    if (node instanceof HTMLAnchorElement && p.href) {
-      node.href = p.href;
-      if (isArchive(p.href)) node.dataset.astroReload = "";
-    }
+    if (node instanceof HTMLAnchorElement && p.href) node.href = p.href;
     row.append(node);
   }
   out.append(row);
@@ -62,7 +59,6 @@ function print(...parts: Part[]): HTMLElement {
 
 const dim = (text: string): Part => ({ text, cls: "dim" });
 const key = (text: string): Part => ({ text, cls: "console__key" });
-const isArchive = (href: string) => /^\/v1(\/|$)/.test(new URL(href, location.href).pathname);
 
 function cwd(): string {
   const path = location.pathname.replace(/\/+$/, "");
@@ -71,8 +67,7 @@ function cwd(): string {
 
 function go(href: string) {
   dialog()?.close();
-  if (isArchive(href)) location.href = href;
-  else navigate(href);
+  navigate(href);
 }
 
 function resolve(arg: string, d: Data): Target | undefined {
