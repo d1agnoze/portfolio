@@ -4,7 +4,7 @@ name: Publish Docker image
 on:
   push:
     branches: ["prod"]
-  # nightly rebuild (00:00 in Vietnam), same reason as in main.yml
+  # nightly rebuild (00:00 in Vietnam) keeps the GitHub activity graph and uptime fresh
   schedule:
     - cron: "0 17 * * *"
   workflow_dispatch:

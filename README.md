@@ -1,6 +1,6 @@
 # vdac
 
-Personal site and blog with a keyboard-friendly, terminal-flavoured design. Built with [Astro](https://astro.build) and deployed to GitHub Pages from the `prod` branch.
+Personal site and blog with a keyboard-friendly, terminal-flavoured design. Built with [Astro](https://astro.build) and shipped as a Docker image (`ghcr.io/d1agnoze/portfolio`), built from the `prod` branch.
 
 ## Develop
 
