@@ -39,6 +39,7 @@ Text goes here.
 | `src/styles/global.css` | palette, type and every component style |
 | `src/scripts/app.ts` | keyboard shortcuts, the search palette, code-block copy buttons |
 | `src/scripts/console.ts` | the hidden console (press `` ` ``): commands live in the `commands` table |
+| `src/scripts/machine/`, `src/components/Machine.astro` | the 3D computer behind the page (press `M`): Three.js, loaded on demand; the live page shows on its monitor |
 | `src/scripts/life.ts`, `sound.ts` | local clock, status and uptime in the sidebar, Last.fm, keyboard clicks |
 | `src/components/Boot.astro` | the boot sequence on the home page (CRT mode only); any key or click skips it |
 | `src/lib/github.ts` | the GitHub activity graph, read from github.com at build time (rebuilt nightly) |

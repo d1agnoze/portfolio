@@ -1,0 +1,102 @@
+/* ── the way in, next to the CRT switch ─────────────────── */
+.dock > * { font-size: 0.875rem; padding: 0.8rem 1.1rem; }
+.dock > .dock__button { gap: 0.9rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; color: var(--acid); border-color: rgb(200 255 0 / 0.45); }
+.dock > .dock__button:hover { color: #0b160c; background: var(--acid); border-color: var(--acid); }
+.dock__button svg { flex: none; }
+.dock__led { animation: dock-led 1.4s steps(1) infinite; } /* the machine is on */
+@keyframes dock-led { 50% { fill: #38451a; } }
+@media (prefers-reduced-motion: reduce) { .dock__led { animation: none; } }
+.dock__button[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+@media (max-width: 640px) { .dock > * { padding: 0.6rem 0.75rem; } .dock > .dock__button { gap: 0.65rem; font-size: 0.875rem; } .dock__button svg { width: 30px; height: 24px; } }
+
+/* ── the page while it is on the monitor (src/scripts/machine): body is a 4:3 sheet, transformed in 3D ── */
+html[data-machine] { overflow: hidden; background: #120d0a; }
+html[data-machine] body {
+  position: fixed; left: 0; top: 0; min-height: 0; overflow: hidden; background: var(--bg);
+  transform-origin: 0 0; will-change: transform; pointer-events: none; user-select: none;
+}
+html[data-machine] body > :is(.site-header, .layout, .site-footer) { flex-shrink: 0; translate: 0 var(--machine-scroll, 0); }
+html[data-machine] .side { position: static; translate: 0 var(--machine-stick, 0); }
+html[data-machine] :is(.dock, .crt-cursor) { display: none; }
+html[data-machine] .crt { box-shadow: 0 0 0 4rem #050805, inset 0 0 7rem rgb(0 0 0 / 0.7), inset 0 0 1.5rem rgb(0 0 0 / 0.6); }
+/* moving grain would repaint the whole page every frame. (Not :is(): it drops pseudo-elements.) */
+html[data-machine] .crt, html[data-machine] .crt::after { animation: none; }
+/* start-up text, sized in screen widths because the page keeps its full size under the transform */
+.machine-screen { position: absolute; inset: 0; z-index: 58; padding: 5%; background: #050a05; overflow: hidden; }
+.machine-screen pre {
+  margin: 0; font: 400 max(4.4vw, 18px)/1.05 "VT323", var(--mono); color: #c9f7cb; white-space: pre-wrap;
+  text-shadow: 0 0 6px rgb(0 255 65 / 0.6), 0 0 22px rgb(0 255 65 / 0.4);
+}
+
+/* ── the bench: canvas and controls, a sibling of <body> ── */
+.machine { position: fixed; inset: 0; z-index: 100; overflow: hidden; color: var(--fg); font: 400 0.875rem/1.5 var(--mono); }
+.machine canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; touch-action: none; cursor: grab; animation: machine-in 260ms ease-out; }
+.machine [hidden] { display: none !important; }
+.machine__tip {
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
+  padding: 0.35rem 0.6rem; background: var(--bg); border: 1px solid var(--line-strong);
+}
+.machine__bar, .machine__card { animation: machine-in 400ms 1.2s ease-out backwards; transition: opacity 200ms; }
+.machine__card { animation-delay: 0s; animation-duration: 200ms; }
+.machine.is-leaving :is(.machine__bar, .machine__card) { opacity: 0; pointer-events: none; }
+@keyframes machine-in { from { opacity: 0; } }
+
+.machine__bar {
+  position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  background: var(--bg); border-top: 1px solid var(--line-strong); padding: 0.75rem 1.25rem;
+}
+/* what just happened: sits on top of the bar, gone when there is nothing to say */
+.machine__say { position: absolute; left: 1.25rem; bottom: calc(100% + 0.75rem); max-width: calc(100% - 2.5rem); padding: 0.45rem 0.75rem; background: var(--bg); border: 1px solid var(--line-strong); }
+.machine__say:empty { visibility: hidden; }
+.machine__group { display: flex; gap: 0.5rem; }
+.machine__group:not(.machine__group--end) { padding-left: 0.75rem; margin-left: 0.25rem; border-left: 1px solid var(--line-strong); }
+.machine__group--end { margin-left: auto; }
+.machine button { border: 1px solid var(--line-strong); color: var(--fg-body); }
+.machine button:hover { color: var(--fg); border-color: var(--fg-dim); }
+.machine__acts button { padding: 0.5rem 0.75rem; line-height: 1.2; }
+.machine__bar button { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; --icon-accent: var(--acid); }
+.machine__initial { position: absolute; left: 50%; top: 56%; translate: -50% 0; font: 700 0.75rem/1 var(--mono); }
+/* the name of an icon button, on hover and keyboard focus */
+.machine__bar button::after {
+  content: attr(aria-label); position: absolute; left: 0; bottom: calc(100% + 0.5rem); z-index: 2; pointer-events: none; visibility: hidden;
+  padding: 0.35rem 0.6rem; white-space: nowrap; line-height: 1.4; color: var(--fg); background: var(--bg); border: 1px solid var(--line-strong);
+}
+.machine__group--end button::after { left: auto; right: 0; }
+.machine__bar button:focus-visible::after { visibility: visible; }
+@media (hover: hover) { .machine__bar button:hover::after { visibility: visible; } }
+.machine__bar:has(button:focus-visible) .machine__say, .machine__bar:has(button:hover) .machine__say { bottom: calc(100% + 3rem); }
+.machine button.machine__main, .machine__acts button:first-child { background: var(--acid); border-color: var(--acid); color: var(--bg); font-weight: 500; }
+.machine button.machine__main:hover, .machine__acts button:first-child:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+/* two-state buttons carry both icons */
+.machine [data-do][data-state="a"] .icon:last-child:not(:only-child), .machine [data-do][data-state="b"] .icon:first-child:not(:only-child) { display: none; }
+.machine [data-do="power"][data-state="b"] { color: var(--acid); }
+.machine [data-m="leave"][aria-busy="true"] { cursor: progress; opacity: 0.6; }
+.machine [data-take][aria-pressed="true"] { border-style: dashed; color: #525c52; --icon-accent: #525c52; } /* it is out of the case */
+.machine [data-take][aria-pressed="true"]:hover { color: var(--fg-dim); --icon-accent: var(--fg-dim); }
+.machine [data-take][data-where="hand"] { border-color: var(--acid); color: var(--acid); --icon-accent: var(--acid); }
+
+.machine__card {
+  position: absolute; right: 1.25rem; top: 1.25rem; z-index: 1; width: min(27rem, 40vw); max-height: calc(100% - 7rem); overflow-y: auto;
+  display: grid; gap: 0.8rem; align-content: start; padding: 1.25rem 1.4rem 0; color: var(--fg-body);
+  background: var(--bg); border: 1px solid var(--line-strong); scrollbar-width: thin;
+}
+.machine__text { display: grid; gap: 0.8rem; }
+.machine__card h2 { font-size: 1.5rem; }
+.machine__role { color: var(--fg); }
+.machine__card dl { display: grid; gap: 0.7rem; border-top: 1px solid var(--line); padding-top: 0.8rem; }
+.machine__card dt { color: var(--fg-dim); font-size: 0.8125rem; }
+.machine__card dd { color: var(--fg); overflow-wrap: anywhere; }
+.machine__card dd b { display: block; font-weight: 500; }
+.machine__card dd span { color: var(--fg-body); }
+.machine__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; position: sticky; bottom: 0; padding: 0.8rem 0 1.2rem; background: var(--bg); }
+
+@media (max-width: 899px) {
+  .machine__card { left: 0; right: 0; top: auto; bottom: 0; z-index: 3; width: auto; max-height: 52%; border-width: 1px 0 0; }
+  .machine__bar { padding: 0.6rem; gap: 0.3rem; justify-content: center; }
+  .machine__say { left: 0.6rem; max-width: calc(100% - 1.2rem); }
+  .machine__group { gap: 0.3rem; }
+  .machine__group:not(.machine__group--end) { padding-left: 0.3rem; margin-left: 0; }
+  .machine__bar button { width: 2rem; height: 2.75rem; }
+  .machine__bar .icon { width: 24px; height: 24px; }
+}
+@media print { .machine { display: none; } }

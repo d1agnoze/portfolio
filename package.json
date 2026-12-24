@@ -17,6 +17,10 @@
     "@lobehub/icons-static-svg": "^1.107.0",
     "astro": "^7.5.2",
     "sharp": "^0.35.6",
+    "three": "^0.188.0",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
   }
 }

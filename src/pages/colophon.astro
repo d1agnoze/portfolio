@@ -18,6 +18,7 @@ const keys: [string, string][] = [
   ["1 to 4", "links in the home sidebar"],
   ["[ / ]", "older or newer post"],
   ["`", "the console"],
+  ["M", "workstation: the computer this page runs on"],
 ];
 ---
 
@@ -40,7 +41,7 @@ const keys: [string, string][] = [
     <dl class="entry kv-entry">
       <div class="kv-row"><dt class="entry__aside">Framework</dt><dd>Astro, static pages, no UI framework. A little client script for the keys, search, the console and the clock in the sidebar.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Content</dt><dd>Markdown and MDX files in the repo; code is highlighted by Shiki with a custom theme called acid.</dd></div>
-      <div class="kv-row"><dt class="entry__aside">Hosting</dt><dd>GitHub Pages, deployed from the <code class="mono">prod</code> branch by GitHub Actions and rebuilt every night, so the activity graph stays current.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Hosting</dt><dd>A Docker image, built from the <code class="mono">prod</code> branch by GitHub Actions and rebuilt every night, so the activity graph stays current.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Share cards</dt><dd>Drawn as SVG and turned into PNG with sharp at build time, one per post.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Source</dt><dd><a class="link" href={profile.repo} {...external(profile.repo)}>{profile.repo.replace("https://", "")}</a></dd></div>
     </dl>
@@ -52,6 +53,7 @@ const keys: [string, string][] = [
       <div class="kv-row"><dt class="entry__aside">Typeface</dt><dd>OpenMono (SIL OFL 1.1), subset to Latin and Vietnamese, for everything except the boot sequence, which is in VT323 (SIL OFL 1.1).</dd></div>
       <div class="kv-row"><dt class="entry__aside">Logo</dt><dd>A pixel drop of alien blood on a 12 × 11 grid.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Backdrop</dt><dd>Circuit Board by Steve Schoger, from <a class="link" href="https://heropatterns.com/" {...external("https://heropatterns.com/")}>Hero Patterns</a>, recoloured (<a class="link" href="https://creativecommons.org/licenses/by/4.0/" {...external("https://creativecommons.org/licenses/by/4.0/")}>CC BY 4.0</a>).</dd></div>
+      <div class="kv-row"><dt class="entry__aside">On the workbench</dt><dd>The Tekken 4 poster is the Japanese PS2 cover, and the game spines are cut from box scans on <a class="link" href="https://archive.org/" {...external("https://archive.org/")}>the Internet Archive</a>; the artwork belongs to its publishers. The two Hot Wheels packets are photos by KAPT_Kipper (<a class="link" href="https://www.flickr.com/photos/51241965@N02/25375903499" {...external("https://www.flickr.com/photos/51241965@N02/25375903499")}>one</a>, <a class="link" href="https://www.flickr.com/photos/51241965@N02/31011802085" {...external("https://www.flickr.com/photos/51241965@N02/31011802085")}>two</a>), cut out, shrunk and with the printed cars recoloured (<a class="link" href="https://creativecommons.org/licenses/by-nc-sa/2.0/" {...external("https://creativecommons.org/licenses/by-nc-sa/2.0/")}>CC BY-NC-SA 2.0</a>).</dd></div>
       {
         colours.map(([name, hex, use]) => (
           <div class="kv-row">

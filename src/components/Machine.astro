@@ -1,0 +1,87 @@
+---
+// Controls and part descriptions for the 3D machine (src/scripts/machine). The script copies them out next to <body>.
+import { url, external } from "../lib/url";
+import { profile, experience, skills, uses, now, contact } from "../data/profile";
+import { projects } from "../data/projects";
+import { icon } from "../lib/icons";
+import { diskColors } from "../scripts/machine/colors";
+
+const parts = [
+  { id: "cpu", name: "Processor" },
+  { id: "ram", name: "Memory" },
+  { id: "hdd", name: "Hard disk" },
+  { id: "nic", name: "Network card" },
+  { id: "psu", name: "Power supply" },
+] as const;
+const disks = JSON.stringify(projects.map((p) => ({ slug: p.slug, name: p.name, years: p.years ?? "" }))).replace(/</g, "\\u003c");
+const work = now.sections.find((s) => s.label === "Work");
+---
+
+<template id="machine-ui">
+  <canvas aria-hidden="true"></canvas>
+  <div class="machine__tip" data-m="tip" aria-hidden="true" hidden></div>
+
+  <section class="machine__card" data-m="card" aria-live="polite" hidden>
+    <div class="machine__text" data-m="text"></div>
+    <div class="machine__acts">
+      <button type="button" data-do="putback">Put it back</button>
+      <button type="button" data-do="aside">Leave it on the mat</button>
+    </div>
+  </section>
+
+  <div class="machine__bar">
+    <p class="machine__say" data-m="say" role="status"></p>
+    <button class="machine__main" type="button" data-do="case" data-state="a" aria-label="Open the case"><Fragment set:html={icon("open") + icon("close")} /></button>
+    <button type="button" data-do="power" aria-label="Power off"><Fragment set:html={icon("power")} /></button>
+    <div class="machine__group" data-m="disks" role="group" aria-label="Project disks">
+      {projects.map((p, i) => (
+        <button type="button" data-disk={p.slug} data-name={p.name} data-href={url(`projects#${p.slug}`)} aria-label={`Insert the ${p.name} disk`} style={`--icon-accent:${diskColors[i % diskColors.length]}`}>
+          <Fragment set:html={icon("disk")} /><span class="machine__initial" aria-hidden="true">{p.name[0]}</span>
+        </button>
+      ))}
+    </div>
+    <div class="machine__group" data-m="parts" role="group" aria-label="Parts" hidden>
+      {parts.map((p) => <button type="button" data-take={p.id} aria-pressed="false" aria-label={p.name}><Fragment set:html={icon(p.id)} /></button>)}
+    </div>
+    <div class="machine__group machine__group--end">
+      <button type="button" data-do="sound" data-state="a" aria-label="Turn sound on"><Fragment set:html={icon("soundOff") + icon("soundOn")} /></button>
+      <button type="button" data-do="leave" data-m="leave" data-state="b" aria-label="Back to the site"><Fragment set:html={icon("assemble") + icon("exit")} /></button>
+    </div>
+  </div>
+
+  <template data-part="cpu">
+    <h2>Processor</h2>
+    <p class="machine__role">Does the thinking. {profile.name}, {profile.role}.</p>
+    {profile.description.map((d) => <p>{d}</p>)}
+    {work && <p>{work.text}</p>}
+    <p><a class="link" href={url("now")}>What I'm doing now</a></p>
+  </template>
+  <template data-part="ram">
+    <h2>Memory</h2>
+    <p class="machine__role">What I keep loaded.</p>
+    <dl>{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </template>
+  <template data-part="hdd">
+    <h2>Hard disk</h2>
+    <p class="machine__role">Long-term storage: where I've worked.</p>
+    <dl>
+      {experience.map((e) => (
+        <div><dt>{e.period}</dt><dd><b>{e.title}, {e.company}</b><span>{e.notes[0]}</span></dd></div>
+      ))}
+    </dl>
+    <p><a class="link" href={url("about")}>Full CV</a></p>
+  </template>
+  <template data-part="nic">
+    <h2>Network card</h2>
+    <p class="machine__role">How to reach me.</p>
+    <dl>{contact.map((c) => <div><dt>{c.name}</dt><dd>{c.href ? <a class="link" href={c.href} {...external(c.href)}>{c.text}</a> : c.text}</dd></div>)}</dl>
+  </template>
+  <template data-part="psu">
+    <h2>Power supply</h2>
+    <p class="machine__role">What everything else runs on.</p>
+    <dl>{uses.flatMap((u) => u.items).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <p><a class="link" href={url("uses")}>Everything I use</a></p>
+  </template>
+
+  <script type="application/json" data-m="projects" is:inline set:html={disks} />
+</template>

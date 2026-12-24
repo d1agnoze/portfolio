@@ -412,15 +412,15 @@ a:hover .key, [aria-current="page"] .key { text-shadow: 0 0 8px rgb(200 255 0 / 
 .fetch__swatches { box-shadow: 0 0 18px rgb(0 255 65 / 0.12); width: max-content; }
 
 /* ── CRT mode (floating toggle, C key, `crt` in the console) ── */
-.crt-toggle {
-  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 58;
+.dock { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 58; display: flex; gap: 0.5rem; }
+.crt-toggle, .dock__button {
   display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.6rem 0.8rem;
   font: 500 0.75rem/1 var(--mono); letter-spacing: 0.1em; color: var(--fg-dim);
   background: rgb(22 29 22 / 0.82); border: 1px solid var(--line-strong);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
-.crt-toggle[hidden] { display: none; }
-.crt-toggle:hover { color: var(--fg); border-color: var(--fg-dim); }
+.dock > [hidden] { display: none; }
+.dock > :hover { color: var(--fg); border-color: var(--fg-dim); }
 .crt-toggle__led {
   width: 0.5rem; height: 0.5rem; border-radius: 50%;
   background: #2c3a2c; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5);
@@ -489,7 +489,7 @@ html:is(.crt-power-on, .crt-power-off) .crt-power { display: block; }
 }
 @keyframes crt-fade-in-out { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
 
-@media print { .crt, .crt-power, .crt-toggle { display: none !important; } }
+@media print { .crt, .crt-power, .dock { display: none !important; } }
 
 /* CRT cursor: drawn under the glass (z 59 < .crt 60) so it gets the grille and grain too; the real pointer comes back in dialogs */
 .crt-cursor { display: none; position: fixed; inset: 0; z-index: 59; pointer-events: none; }
@@ -503,9 +503,9 @@ html:is(.crt-power-on, .crt-power-off) .crt-power { display: block; }
 .crt-cursor > i:nth-child(1) { opacity: 0.18; }
 .crt-cursor > i:nth-child(2) { opacity: 0.07; }
 @media (hover: hover) and (pointer: fine) {
-  html[data-crt="on"]:not(:has(dialog[open])) .crt-cursor { display: block; }
-  html[data-crt="on"]:has(.crt-cursor.is-live):not(:has(dialog[open])),
-  html[data-crt="on"]:has(.crt-cursor.is-live):not(:has(dialog[open])) * { cursor: none !important; }
+  html[data-crt="on"]:not([data-machine], :has(dialog[open])) .crt-cursor { display: block; }
+  html[data-crt="on"]:has(.crt-cursor.is-live):not([data-machine], :has(dialog[open])),
+  html[data-crt="on"]:has(.crt-cursor.is-live):not([data-machine], :has(dialog[open])) * { cursor: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .crt-cursor > i { display: none; } }
 @media print { .crt-cursor { display: none !important; } }

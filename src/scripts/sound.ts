@@ -38,3 +38,24 @@ export function click(kind: "key" | "enter" = "key") {
   src.connect(band).connect(gain).connect(ctx.destination);
   src.start();
 }
+
+/** A square-wave note from the PC speaker. `at` and `length` are in seconds. */
+export function tone(freq: number, length: number, at = 0) {
+  if (!soundOn()) return;
+  ctx ??= new AudioContext();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const start = ctx.currentTime + at;
+  osc.type = "square";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.05, start);
+  gain.gain.setValueAtTime(0, start + length);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + length);
+}
+
+/** A drive head stepping across a disk. */
+export function seek() {
+  for (let i = 0; i < 6; i++) tone(70 + Math.random() * 50, 0.018, i * 0.045);
+}

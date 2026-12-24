@@ -16,8 +16,23 @@ const isExternal = (href: string) => /^https?:\/\//.test(href) && new URL(href).
 
 const isArchive = (href: string) => /^\/v1(\/|$)/.test(new URL(href, location.href).pathname);
 
+async function stepBack() {
+  const buttons = document.querySelectorAll<HTMLElement>("[data-action=machine]");
+  buttons.forEach((b) => b.setAttribute("aria-busy", "true"));
+  try {
+    await (await import("./machine")).openMachine();
+  } catch (err) {
+    // no WebGL, or the chunk didn't load: the page works fine without it
+    console.warn("The machine could not start:", err);
+    buttons.forEach((b) => (b.hidden = true));
+  } finally {
+    buttons.forEach((b) => b.removeAttribute("aria-busy"));
+  }
+}
+
 function go(href: string) {
   if (href === "#console") openConsole();
+  else if (href === "#machine") stepBack();
   else if (href === "#sound") setSound(!soundOn());
   else if (href === "#crt") setCrt(!crtOn());
   else if (isExternal(href)) window.open(href, "_blank", "noopener,noreferrer");
@@ -280,6 +295,7 @@ document.addEventListener("astro:page-load", () => {
   );
   document.querySelectorAll("[data-action=sound]").forEach((b) => b.addEventListener("click", () => setSound(!soundOn())));
   document.querySelectorAll("[data-action=crt]").forEach((b) => b.addEventListener("click", () => setCrt(!crtOn())));
+  document.querySelectorAll("[data-action=machine]").forEach((b) => b.addEventListener("click", stepBack));
   syncSound();
   syncCrt();
   wirePalette();

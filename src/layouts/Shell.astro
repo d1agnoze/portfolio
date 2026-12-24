@@ -1,10 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
+import "../styles/machine.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Palette from "../components/Palette.astro";
 import Console from "../components/Console.astro";
+import Machine from "../components/Machine.astro";
 import { url } from "../lib/url";
 import { profile } from "../data/profile";
 import { cardFor } from "../lib/og";
@@ -62,9 +64,22 @@ const ogImage = new URL(url(`og/${await cardFor(Astro.url.pathname)}.png`), Astr
     <div class="crt-cursor" aria-hidden="true" transition:persist><i></i><i></i><b></b></div>
     <div class="crt" aria-hidden="true"></div>
     <div class="crt-power" aria-hidden="true"></div>
-    <button class="crt-toggle" type="button" data-action="crt" data-hotkey="c" aria-pressed="false" title="CRT effect (C)" data-js hidden>
-      <span class="crt-toggle__led" aria-hidden="true"></span>CRT
-    </button>
+    <Machine />
+    <div class="dock">
+      <button class="dock__button" type="button" data-action="machine" data-hotkey="m" aria-label="Workstation: see the computer this page runs on" title="See the computer this page runs on (M)" data-js hidden>
+        <svg viewBox="0 0 20 16" width="40" height="32" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#cfc4a4" d="M0 1h12v10H0zM3 11h6v1H3zM1 13h11v2H1zM14 0h6v15h-6z" />
+      <path fill="#a89d7f" d="M15 2h4v1h-4zM15 4h4v1h-4zM15 11h4v1h-4zM15 13h4v1h-4z" />
+      <path fill="#0b160c" d="M1 2h10v7H1z" />
+      <path fill="#c8ff00" d="M2 3h4v1H2zM2 5h6v1H2zM2 7h3v1H2z" />
+      <path class="dock__led" fill="#c8ff00" d="M18 7h1v1h-1z" />
+    </svg>
+        <span class="dock__label">Workstation</span>
+      </button>
+      <button class="crt-toggle" type="button" data-action="crt" data-hotkey="c" aria-pressed="false" title="CRT effect (C)" data-js hidden>
+        <span class="crt-toggle__led" aria-hidden="true"></span>CRT
+      </button>
+    </div>
     <script>
       import "../scripts/app";
     </script>

@@ -89,7 +89,7 @@ const commands: Record<string, Command> = {
   help: {
     help: "this list",
     run: () => {
-      for (const [name, c] of Object.entries(commands)) if (c.help) print(key(name.padEnd(10)), dim(c.help));
+      for (const [name, c] of Object.entries(commands)) if (c.help) print(key(name.padEnd(12)), dim(c.help));
       print(dim("Tab completes, ↑ ↓ walk history, Esc or ` closes."));
     },
   },
@@ -158,6 +158,13 @@ const commands: Record<string, Command> = {
     run: (args) => {
       setCrt(args[0] ? args[0] === "on" : !crtOn());
       print(`crt ${crtOn() ? "on" : "off"}`);
+    },
+  },
+  disassemble: {
+    help: "take this computer apart",
+    run: () => {
+      dialog()?.close();
+      document.querySelector<HTMLElement>("[data-action=machine]")?.click();
     },
   },
   history: { help: "what you typed", run: () => history.forEach((h, i) => print(dim(String(i + 1).padStart(4) + "  "), h)) },
