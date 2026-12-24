@@ -42,6 +42,7 @@ Text goes here.
 | `src/scripts/machine/`, `src/components/Machine.astro` | the 3D computer behind the page (press `M`): Three.js, loaded on demand; the live page shows on its monitor |
 | `src/scripts/life.ts`, `sound.ts` | local clock, status and uptime in the sidebar, Last.fm, keyboard clicks |
 | `src/components/Boot.astro` | the boot sequence on the home page (CRT mode only); any key or click skips it |
+| `src/scripts/boot-log.ts` | plays the kernel log, for the boot sequence and for the 3D computer when it starts up |
 | `src/lib/github.ts` | the GitHub activity graph, read from github.com at build time (rebuilt nightly) |
 | `src/pages/og/[...key].png.ts` | share images, drawn as SVG and rendered to PNG with sharp |
 | `public/v1/` | the 2024 terminal site, built from commit `e22f0a9` with base `/v1/` (phone number removed) |

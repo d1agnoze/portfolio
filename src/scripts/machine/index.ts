@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { navigate } from "astro:transitions/client";
 import { bakeScene, buildScene, SCREEN, type Bench, type PartId, type Pose } from "./models";
 import { createStage, type Stage } from "./stage";
+import { playBootLog } from "../boot-log";
 import { click, syncSound, setSound, soundOn, tone, seek } from "../sound";
 
 const PARTS: PartId[] = ["cpu", "ram", "hdd", "nic", "psu"];
@@ -94,6 +95,7 @@ function undressPage() {
 /** What the tube shows instead of the page. null: the page again. */
 function display(text: string | null) {
   picture = text;
+  document.body.querySelector(".boot")?.remove(); // stops the log, if it is running
   let el = document.body.querySelector<HTMLElement>(".machine-screen");
   if (text === null) return el?.remove();
   if (!el) {
@@ -103,6 +105,18 @@ function display(text: string | null) {
     document.body.append(el);
   }
   el.firstElementChild!.textContent = text;
+}
+
+/** The same boot sequence the home page opens with. */
+async function displayBootLog() {
+  display("");
+  const boot = document.createElement("div");
+  boot.className = "boot";
+  const log = document.createElement("pre");
+  log.className = "boot__log";
+  boot.append(log);
+  document.body.append(boot);
+  await playBootLog(log).catch(() => {}); // no log, no show: the page comes up anyway
 }
 
 /* ── moving things ─────────────────────────────────────── */
@@ -287,7 +301,7 @@ async function assemble(href?: string) {
     if (me !== job) return;
   }
   assembling = false;
-  if (power === "off") await pressPower(Boolean(href));
+  if (power === "off") await pressPower();
   sync();
   if (!href || me !== job || power !== "on") return;
   reveal(new URL(href, location.href).hash);
@@ -303,7 +317,7 @@ function cutPower() {
   tone(90, 0.12);
 }
 
-async function pressPower(quick = false) {
+async function pressPower() {
   bench.tower.button.position.z = 0.0;
   setTimeout(() => (bench.tower.button.position.z = 0.04), 140);
   click("enter");
@@ -336,38 +350,38 @@ async function pressPower(quick = false) {
   }
   say("Starting up.");
   tone(1000, 0.09, 0.35);
-  let shown = "";
-  const line = async (s: string, wait = 170) => {
-    if (me !== run) return;
-    display((shown += s + "\n"));
-    await sleep(still.matches ? 20 : quick ? wait / 4 : wait);
-  };
-  await line("VDAC BIOS v2.0", 450);
-  await line("");
-  await line("Processor      686 at 33 MHz");
-  for (let kb = 8192; kb <= 65536 && me === run; kb += 8192) {
-    display(`${shown}Memory test    ${kb}K`);
-    await sleep(still.matches ? 0 : quick ? 15 : 60);
-  }
-  await line("Memory test    65536K OK");
-  await line("Floppy drive   OK");
-  if (out.includes("hdd")) {
-    await line("Hard disk      not found", 500);
+  // the self-test only has something to say when a part is missing
+  if (out.length) {
+    let shown = "";
+    const line = async (s: string, wait = 170) => {
+      if (me !== run) return;
+      display((shown += s + "\n"));
+      await sleep(still.matches ? 20 : wait);
+    };
+    await line("VDAC BIOS v2.0", 450);
     await line("");
-    await line("DISK BOOT FAILURE, INSERT SYSTEM DISK");
-    return stop("It has nothing to boot from. The hard disk is out.");
-  }
-  await line("Hard disk      540 MB OK");
-  seek();
-  if (out.includes("nic")) {
+    await line("Processor      686 at 33 MHz");
+    for (let kb = 8192; kb <= 65536 && me === run; kb += 8192) {
+      display(`${shown}Memory test    ${kb}K`);
+      await sleep(still.matches ? 0 : 60);
+    }
+    await line("Memory test    65536K OK");
+    await line("Floppy drive   OK");
+    if (out.includes("hdd")) {
+      await line("Hard disk      not found", 500);
+      await line("");
+      await line("DISK BOOT FAILURE, INSERT SYSTEM DISK");
+      return stop("It has nothing to boot from. The hard disk is out.");
+    }
+    await line("Hard disk      540 MB OK");
+    seek();
     await line("Network        not found", 500);
     await line("");
     await line(`Can't reach ${location.host}`);
     return stop("It starts, but it can't load the site without the network card.");
   }
-  await line("Network        OK", 300);
-  await line("");
-  await line(`Loading ${location.host}${location.pathname}`, 700);
+  seek();
+  if (!still.matches) await displayBootLog();
   if (me !== run) return;
   power = "on";
   display(null);
