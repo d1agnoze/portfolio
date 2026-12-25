@@ -11,6 +11,7 @@ export function setSound(on: boolean) {
   localStorage.setItem(KEY, on ? "on" : "off");
   syncSound();
   if (on) click("enter");
+  else coolHits();
 }
 
 /** Sound toggles show the current state. */
@@ -60,7 +61,7 @@ export function tone(freq: number, length: number, at = 0) {
 
 const samples: { hit?: AudioBuffer; counter?: AudioBuffer } = {};
 /** Loads the recorded hits ahead of time, so they land with the shake. Without them, hits() makes its own. */
-export async function loadHits() {
+async function loadHits() {
   if (samples.hit || localStorage.getItem(KEY) === "off") return;
   const decoder = new OfflineAudioContext(1, 1, 44100); // unlike a live context, allowed before the first click
   await Promise.all(
@@ -69,6 +70,41 @@ export async function loadHits() {
       if (res.ok) samples[name] = await decoder.decodeAudioData(await res.arrayBuffer());
     }),
   ).catch(() => {});
+}
+
+let idle: ConstantSourceNode | undefined;
+const GESTURES = ["pointerdown", "pointerup", "keydown", "keyup"]; // keyup: the boot sequence swallows the keydown that skips it
+const wake = () => {
+  ctx?.resume().then(() => GESTURES.forEach((type) => removeEventListener(type, wake, true)), () => {});
+};
+
+/**
+ * Gets the hits ready while the site boots: loads them and opens the audio output, because speakers that are still waking up
+ * swallow the first one. Browsers that want a click or a key first get the output opened on the first of either, anywhere.
+ */
+export function warmHits() {
+  if (idle || localStorage.getItem(KEY) === "off") return;
+  loadHits();
+  try {
+    ctx ??= new AudioContext();
+    // far too quiet to hear, but not zero: Chrome closes an output that has been silent for a while
+    idle = ctx.createConstantSource();
+    idle.offset.value = 1e-5;
+    idle.connect(ctx.destination);
+    idle.start();
+    GESTURES.forEach((type) => addEventListener(type, wake, { capture: true, passive: true }));
+    wake();
+  } catch {
+    // no audio device
+  }
+}
+
+/** Lets go of the output that warmHits() keeps open. */
+export function coolHits() {
+  GESTURES.forEach((type) => removeEventListener(type, wake, true));
+  idle?.stop();
+  idle?.disconnect();
+  idle = undefined;
 }
 
 /**
@@ -170,14 +206,16 @@ export async function hits(gap: number, land: (counter: boolean) => void) {
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   let ac: AudioContext | undefined;
   let start = 0;
+  let lead = 0;
   if (localStorage.getItem(KEY) !== "off") {
     try {
       ctx ??= new AudioContext();
       await Promise.race([ctx.resume(), wait(400)]);
       if (ctx.state === "running") {
         ac = ctx;
-        // an output that has just started needs a moment before it reports its delay right
-        start = ac.currentTime + (ac.currentTime < 0.4 ? 0.2 : 0.02);
+        // one that was not warmed up in time gets half a second to wake up, or the first hit is lost
+        lead = Math.max(0.02, 0.5 - ac.currentTime);
+        start = ac.currentTime + lead;
         hit(ac, start);
         hit(ac, start + gap, true);
       }
@@ -187,7 +225,7 @@ export async function hits(gap: number, land: (counter: boolean) => void) {
   }
   const began = performance.now();
   for (const at of [0, gap]) {
-    const latest = began + at * 1000 + (ac ? 800 : 0); // whatever the clock says, don't keep them waiting
+    const latest = began + at * 1000 + (ac ? lead * 1000 + 800 : 0); // whatever the clock says, don't keep them waiting
     const due = () => {
       if (!ac) return latest;
       const { contextTime = 0, performanceTime = 0 } = ac.getOutputTimestamp();

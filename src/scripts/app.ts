@@ -1,6 +1,6 @@
 import { navigate } from "astro:transitions/client";
 import { openConsole, consoleOpen, wireConsole } from "./console";
-import { click, loadHits, soundOn, setSound, syncSound } from "./sound";
+import { click, coolHits, warmHits, soundOn, setSound, syncSound } from "./sound";
 import { tick, nowPlaying } from "./life";
 import { forceSeat, looseParts, syncLoose } from "./fault";
 import { crtOn, setCrt, syncCrt, wireCrtCursor } from "./crt";
@@ -277,6 +277,9 @@ function wireCodeBlocks() {
   });
 }
 
+const readyHits = () => (looseParts().length && document.querySelector("[data-action=force]") ? warmHits() : coolHits());
+readyHits(); // now, during the boot sequence: astro:page-load waits for the whole page
+
 document.addEventListener("astro:page-load", () => {
   document.querySelectorAll<HTMLElement>("[data-js]").forEach((el) => (el.hidden = false));
   document.querySelectorAll("[data-action=search]").forEach((b) =>
@@ -295,7 +298,7 @@ document.addEventListener("astro:page-load", () => {
   document.querySelectorAll("[data-action=crt]").forEach((b) => b.addEventListener("click", () => setCrt(!crtOn())));
   document.querySelectorAll("[data-action=machine]").forEach((b) => b.addEventListener("click", stepBack));
   document.querySelectorAll("[data-action=force]").forEach((b) => b.addEventListener("click", forceSeat));
-  if (looseParts().length && document.querySelector("[data-action=force]")) loadHits();
+  readyHits();
   syncSound();
   syncCrt();
   wirePalette();
