@@ -75,6 +75,12 @@ html[data-machine] .crt, html[data-machine] .crt::after { animation: none; }
 .machine [data-take][aria-pressed="true"]:hover { color: var(--fg-dim); --icon-accent: var(--fg-dim); }
 .machine [data-take][data-where="hand"] { border-color: var(--acid); color: var(--acid); --icon-accent: var(--acid); }
 
+/* the next thing to press */
+.machine [data-guide] { animation: machine-guide 2.4s ease-in-out infinite; }
+.machine [data-guide]:hover { animation: none; }
+@keyframes machine-guide { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .machine [data-guide] { outline: 2px solid var(--acid); outline-offset: 2px; } }
+
 .machine__card {
   position: absolute; right: 1.25rem; top: 1.25rem; z-index: 1; width: min(27rem, 40vw); max-height: calc(100% - 7rem); overflow-y: auto;
   display: grid; gap: 0.8rem; align-content: start; padding: 1.25rem 1.4rem 0; color: var(--fg-body);

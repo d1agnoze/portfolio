@@ -19,9 +19,12 @@ export async function playBootLog(screen: HTMLElement, ready?: () => Promise<unk
     Promise.race([document.fonts.load("32px VT323"), sleep(1000)]),
     ready?.(),
   ]);
-  const lines = text.trimEnd().split("\n").flatMap((line, i) => {
+  // the log was recorded on Feb 29; it plays with today's date, the day padded to two columns like syslog does
+  const now = new Date();
+  const today = `${now.toLocaleString("en-US", { month: "short" })} ${String(now.getDate()).padStart(2)}`;
+  const lines = text.replace(/^Feb 29/gm, today).trimEnd().split("\n").flatMap((line, i) => {
     const egg = EGGS[i + 1];
-    return egg ? [line, line.slice(0, 24) + egg] : line; // 24: "Feb 29 10:44:30 VdacHUB "
+    return egg ? [line, line.slice(0, 24) + egg] : line; // 24: "Dec 25 10:44:30 VdacHUB "
   });
   // mostly a line or a few at a time, sometimes a flood, now and then a stall while a "device" answers
   const steps: { text: string; at: number }[] = [];

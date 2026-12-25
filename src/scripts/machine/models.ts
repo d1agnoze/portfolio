@@ -258,7 +258,7 @@ function buildTower() {
   // clock speed in MHz, as 486 towers showed it
   const mhz = drawn(96, 48, (c) => {
     rect(c, "#1a0d08", 0, 0, 96, 48);
-    text(c, "33", 30, 38, 38, "#ff6a2a", 700);
+    text(c, "24", 30, 38, 38, "#ff6a2a", 700);
   });
   front(0.42, 0.22, 0.03, faces(C.black, 4, mhz), -0.45, 2.25);
   const powerLed = new THREE.MeshBasicMaterial({ color: 0x00ff41 });
