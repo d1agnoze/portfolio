@@ -1,7 +1,7 @@
 // The home page stops after Reviews at the start of every visit: three parts of the computer it runs on are not seated properly, and
 // each takes a section with it, and the page behind it (/about, /projects). Take them out and put them back at the workstation and restart it, or make the page show everything (forceSeat).
 // <html data-loose> lists the loose parts; an inline script in Shell.astro sets it before first paint, CSS does the hiding.
-import { hits, seek, tone } from "./sound";
+import { coolHits, hits, seek, tone } from "./sound";
 
 const KEY = "vdac:seated"; // parts the visitor has fixed; in sessionStorage, so a reload keeps them and a new visit starts broken
 /** Loose part → the section that needs it (`data-needs`; on /about and /projects, the whole page). */
@@ -27,6 +27,7 @@ export function syncLoose() {
 export function seat(id: LoosePart): HTMLElement | null {
   sessionStorage.setItem(KEY, ALL.filter((p) => p === id || seated().includes(p)).join(" "));
   syncLoose();
+  if (!looseParts().length) coolHits();
   const el = section(id);
   el?.classList.add("is-loading");
   setTimeout(() => el?.classList.remove("is-loading"), 600);
