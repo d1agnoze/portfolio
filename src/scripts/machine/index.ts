@@ -31,6 +31,7 @@ let last = 0;
 let where = {} as Record<PartId, Where>;
 let held: PartId | undefined;
 let caseOpen = false;
+let opened = false; // the case has been open since the visitor stepped back
 let power: "on" | "off" | "booting" = "on";
 let apart = false; // something was pulled out since the last good boot
 let lampOn = true;
@@ -67,6 +68,8 @@ const loose = () => PARTS.filter((id) => where[id] === "loose");
 /** Reseated, but the machine only finds them when it starts: their sections wait for a restart. */
 const pushed = new Set<LoosePart>();
 const pending = () => looseParts().filter((id) => pushed.has(id) && where[id] === "in");
+/** Came loose and has not been reseated yet, wherever it is now. */
+const faulty = (id: PartId) => looseParts().some((p) => p === id && !pushed.has(p));
 const sections = (ids: LoosePart[]) => list(ids.map((id) => SECTIONS[id]));
 const Name = (id: PartId) => NAMES[id][0].toUpperCase() + NAMES[id].slice(1);
 
@@ -267,7 +270,7 @@ function advice(): string {
 
 function openCase() {
   if (caseOpen) return;
-  caseOpen = true;
+  caseOpen = opened = true;
   click("enter");
   say(loose().length ? `Loose: ${listed(loose())}. Take ${loose().length > 1 ? "each one" : "it"} out and put it back.` : "Pull a part out to see what it does.");
   sync();
@@ -502,8 +505,21 @@ function scrollPage(y: number) {
 }
 
 /* ── controls ──────────────────────────────────────────── */
+/** The buttons that fade in and out: the next step towards a page with everything on it. */
+function guide(): string[] {
+  if (assembling || power === "booting") return [];
+  if (held) return faulty(held) ? ["[data-do=putback]"] : [];
+  const bad = PARTS.filter(faulty);
+  if (bad.length) return caseOpen ? bad.map((id) => `[data-take=${id}]`) : ["[data-do=case]"];
+  if (pending().length && !missing().length) return ["[data-do=power]"];
+  return opened ? [] : ["[data-do=case]"];
+}
+
 function sync() {
   if (!host) return;
+  $("[data-do=putback]").textContent = held && faulty(held) ? "Re-assemble" : "Put it back";
+  const next = guide();
+  for (const b of host.querySelectorAll<HTMLElement>("button")) b.toggleAttribute("data-guide", next.some((sel) => b.matches(sel)));
   button("case", caseOpen ? "Close the case" : "Open the case", caseOpen ? "b" : "a");
   button("power", power === "off" ? "Power on" : "Power off", power === "off" ? "a" : "b");
   button("sound", soundOn() ? "Turn sound off" : "Turn sound on", soundOn() ? "b" : "a");
@@ -792,7 +808,7 @@ function onSwap() {
 
 function reset() {
   for (const id of PARTS) {
-    where[id] = looseParts().some((p) => p === id && !pushed.has(p)) ? "loose" : "in";
+    where[id] = faulty(id) ? "loose" : "in";
     const { obj, slot, loose: askew } = bench.parts[id];
     const at = where[id] === "loose" ? askew : slot;
     obj.position.copy(at.pos);
@@ -806,7 +822,7 @@ function reset() {
   placePanel();
   movers.clear();
   held = reading = undefined;
-  caseOpen = apart = leaving = assembling = false;
+  caseOpen = opened = apart = leaving = assembling = false;
   hintLoose = looseParts().length > 0;
   power = "on";
   blend = 0;
