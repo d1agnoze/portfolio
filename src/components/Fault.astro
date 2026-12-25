@@ -1,0 +1,26 @@
+---
+// Where the home page breaks off while parts of the computer are loose (src/scripts/fault.ts). Hidden otherwise.
+// With `needs`, it stands in for a whole page that depends on that part; the page goes in a <div class="page" data-needs>.
+interface Props {
+  needs?: "hdd" | "ram" | "nic";
+  code?: string;
+  error?: string;
+  hint?: string;
+}
+const {
+  needs,
+  code = "EIO",
+  error = "blk_update_request: I/O error, dev sda, sector 1953512 op 0x0:(READ)",
+  hint = "Everything after Reviews sits on sectors that won't read. SMART says the drive is healthy, so check the cabling first.",
+} = Astro.props;
+---
+
+<section class="section fault" data-part={needs} aria-labelledby="fault">
+  <p class="fault__code" aria-hidden="true">{code}</p>
+  <h2 class="fault__title" id="fault">{error}</h2>
+  <p>{hint}</p>
+  <div class="fault__acts">
+    <button class="button" type="button" data-action="machine">Let's tinker!</button>
+    <button class="fault__force" type="button" data-action="force">Cut the crap, I'm serious</button>
+  </div>
+</section>

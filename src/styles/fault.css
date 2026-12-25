@@ -1,0 +1,73 @@
+/* ── the page breaks off while parts are loose (src/scripts/fault.ts) ── */
+.fault, .eof { display: none; }
+@media not print {
+  html[data-loose] .fault:not([data-part]),
+  html[data-loose~="hdd"] .fault[data-part="hdd"],
+  html[data-loose~="ram"] .fault[data-part="ram"],
+  html[data-loose~="nic"] .fault[data-part="nic"] { display: grid; justify-items: start; gap: 0.75rem; }
+  html[data-loose~="hdd"] [data-needs="hdd"] > .eof,
+  html[data-loose~="ram"] [data-needs="ram"] > .eof,
+  html[data-loose~="nic"] [data-needs="nic"] > .eof { display: block; }
+  html[data-loose~="hdd"] .page[data-needs="hdd"],
+  html[data-loose~="ram"] .page[data-needs="ram"],
+  html[data-loose~="nic"] .page[data-needs="nic"],
+  html[data-loose~="hdd"] [data-needs="hdd"] > :not(.bar, .eof),
+  html[data-loose~="ram"] [data-needs="ram"] > :not(.bar, .eof),
+  html[data-loose~="nic"] [data-needs="nic"] > :not(.bar, .eof) { display: none; }
+}
+.fault { padding: 1.5rem; border: 1px dashed var(--line-strong); }
+.fault__code { font: 400 3.5rem/0.9 "VT323", var(--mono); color: var(--acid); animation: fault-flicker 3.7s steps(1) infinite; }
+.fault__title { overflow-wrap: anywhere; font-size: 1.1875rem; line-height: 1.4; font-weight: 500; color: var(--fg); }
+.fault__acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.fault__acts .button { margin: 0; }
+.fault__acts .button[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+.fault__force { padding: 0.7rem 1rem; font: 400 0.9375rem/1 var(--sans); border: 1px solid var(--line-strong); }
+.fault__force:hover { color: var(--fg); border-color: var(--fg-dim); }
+.eof { padding: 1rem 0; font: 400 0.875rem/1.5 var(--mono); color: #ff5c5c; animation: fault-flicker 4.3s steps(1) infinite; }
+[data-needs="ram"] .eof { animation-delay: -1.7s; }
+[data-needs="nic"] .eof { animation-delay: -2.9s; }
+@keyframes fault-flicker { 0%, 100% { opacity: 1; } 46% { opacity: 0.35; } 48% { opacity: 1; } 71% { opacity: 0.6; } 73% { opacity: 1; } }
+
+/* two hits, each at its furthest the moment it is heard (hits() in sound.ts sets the classes) */
+html:is(.is-hit, .is-countered, .is-glitching) { overflow-x: hidden; }
+html.is-hit body :is(.site-header, .layout, .site-footer) { animation: fault-hit 0.28s linear both; }
+html.is-countered body :is(.site-header, .layout, .site-footer) { animation: fault-counter 0.48s linear both; }
+@keyframes fault-hit {
+  0%, 8% { transform: translate(11px, -5px) rotate(0.25deg); } 32% { transform: translate(-8px, 4px) rotate(-0.2deg); }
+  52% { transform: translate(5px, -2px); } 74% { transform: translate(-3px, 1px); } 100% { transform: none; }
+}
+@keyframes fault-counter {
+  0%, 7% { transform: translate(-20px, 9px) rotate(-0.5deg); } 17% { transform: translate(17px, -8px) rotate(0.4deg); }
+  28% { transform: translate(-13px, 6px) rotate(-0.3deg); } 42% { transform: translate(9px, -4px) rotate(0.2deg); }
+  58% { transform: translate(-6px, 2px); } 75% { transform: translate(3px, -1px); } 100% { transform: none; }
+}
+/* the picture loses sync, then locks again */
+html.is-glitching body :is(.site-header, .layout, .site-footer) { animation: fault-tear 0.77s steps(1) both; }
+@keyframes fault-tear {
+  0% { transform: translateX(-14px) skewX(-3deg); filter: saturate(2.2); } 15% { transform: translate(22px, -18px) skewX(1.5deg); }
+  30% { transform: translateX(-8px); filter: hue-rotate(70deg); } 45% { transform: translate(12px, 26px) skewX(-1deg); filter: saturate(1.8); }
+  60% { transform: translateX(-5px) skewX(0.8deg); filter: none; } 78% { transform: translateX(4px); } 90%, 100% { transform: none; filter: none; }
+}
+.glitch {
+  position: fixed; inset: 0; z-index: 58; pointer-events: none; mix-blend-mode: screen;
+  background:
+    linear-gradient(transparent 12%, rgb(200 255 0 / 0.2) 12% 14%, transparent 14% 41%, rgb(255 30 90 / 0.22) 41% 46%, transparent 46% 68%, rgb(30 170 255 / 0.22) 68% 69%, transparent 69%),
+    repeating-linear-gradient(transparent 0 5px, rgb(232 239 230 / 0.07) 5px 7px);
+  animation: fault-bands 0.77s steps(1) both;
+}
+@keyframes fault-bands {
+  0% { transform: none; } 18% { transform: translateY(-19%) scaleY(1.4); } 36% { transform: translateY(24%); }
+  54% { transform: translateY(8%) scaleY(-1); } 72% { transform: translateY(-31%); opacity: 0.6; } 90%, 100% { opacity: 0; }
+}
+/* a section coming back comes in torn strips */
+[data-needs].is-loading > :not(.bar, .eof) { animation: fault-load 0.5s steps(1) both; }
+@keyframes fault-load {
+  0% { clip-path: inset(0 0 88% 0); transform: translateX(18px); } 25% { clip-path: inset(30% 0 45% 0); transform: translateX(-12px); }
+  50% { clip-path: inset(0 0 38% 0); transform: translateX(6px); } 75% { clip-path: inset(0 0 12% 0); transform: translateX(-3px); }
+  100% { clip-path: none; transform: none; }
+}
+
+/* a bad contact at the bench: the picture on the monitor jumps with the spark */
+html[data-machine][data-spark] .layout { transform: translateX(10px) skewX(-1.2deg) !important; }
+.machine [data-take][data-where="loose"] { border-color: #5e3a36; color: #a3625b; --icon-accent: #a3625b; }
+.machine [data-take][data-where="loose"]:hover { border-color: #a3625b; color: #c98a82; --icon-accent: #c98a82; }

@@ -8,7 +8,7 @@ import { diskColors } from "./colors";
 
 export type PartId = "cpu" | "ram" | "hdd" | "nic" | "psu";
 export type Pose = { pos: THREE.Vector3; quat: THREE.Quaternion };
-export type Part = { obj: THREE.Group; slot: Pose; /** just outside the case, on the way in or out */ gate: Pose; desk: Pose; /** how it faces the camera in the hand */ show: THREE.Quaternion };
+export type Part = { obj: THREE.Group; slot: Pose; /** straight in its slot, but not all the way in */ loose: Pose; /** just outside the case, on the way in or out */ gate: Pose; desk: Pose; /** how it faces the camera in the hand */ show: THREE.Quaternion };
 export type Disk = { obj: THREE.Group; desk: Pose; gate: Pose; slot: Pose };
 
 /** The picture: 4:3, like the tubes were. */
@@ -436,17 +436,18 @@ export function buildScene(projects: { slug: string; name: string; years: string
     new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)),
   );
   const none = new THREE.Quaternion();
-  const define = (id: PartId, obj: THREE.Group, slot: [number, number, number], basis: THREE.Quaternion, desk: Pose, show: THREE.Quaternion): Part => {
+  const define = (id: PartId, obj: THREE.Group, slot: [number, number, number], basis: THREE.Quaternion, desk: Pose, show: THREE.Quaternion, out = 0): Part => {
     obj.userData.hit = `part:${id}`;
-    const part = { obj, slot: world(...slot, basis), gate: world(-2.1, slot[1], slot[2], basis), desk, show };
+    const loose = world(slot[0] - out, slot[1], slot[2], basis);
+    const part = { obj, slot: world(...slot, basis), loose, gate: world(-2.1, slot[1], slot[2], basis), desk, show };
     place(obj, part.slot);
     return part;
   };
   const parts: Record<PartId, Part> = {
     cpu: define("cpu", buildCpu(), [0.62, 2.3, -1.2], flat, at(2.7, 0.18, 2.5, euler(0, 0.3, 0)), euler(1.05, 0.35, 0)),
-    ram: define("ram", buildRam(), [0.57, 2.15, -0.24], flat, at(4.0, 0.07, 3.08, euler(-Math.PI / 2, 0, 0.12)), euler(0.25, -0.35, 0.06)),
-    hdd: define("hdd", buildHdd(), [0.05, 2.23, 1.2], none, at(5.35, 0.19, 2.75, euler(0, -0.15, 0)), euler(0.95, 0.35, 0)),
-    nic: define("nic", buildNic(), [0.42, 1.05, -1.15], cardBasis, at(3.95, 0.08, 2.44, euler(-Math.PI / 2, 0, -0.08)), euler(0.1, -0.4, 0.05)),
+    ram: define("ram", buildRam(), [0.57, 2.15, -0.24], flat, at(4.0, 0.07, 3.08, euler(-Math.PI / 2, 0, 0.12)), euler(0.25, -0.35, 0.06), 0.07),
+    hdd: define("hdd", buildHdd(), [0.05, 2.23, 1.2], none, at(5.35, 0.19, 2.75, euler(0, -0.15, 0)), euler(0.95, 0.35, 0), 0.1),
+    nic: define("nic", buildNic(), [0.42, 1.05, -1.15], cardBasis, at(3.95, 0.08, 2.44, euler(-Math.PI / 2, 0, -0.08)), euler(0.1, -0.4, 0.05), 0.07),
     psu: define("psu", buildPsu(), PSU_AT, none, at(7.0, 0.52, 3.0, euler(0, 1.2, 0)), euler(0.25, 1.15, 0)),
   };
 
@@ -489,6 +490,16 @@ export function buildScene(projects: { slug: string; name: string; years: string
   screw.userData.hit = "screw";
   scene.add(screw);
 
+  // a bad contact: thin bright slivers, shown for a few frames at a time
+  const spark = new THREE.Group();
+  const hotWhite = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+  for (let i = 0; i < 6; i++) box(0.025, 0.34 + (i % 3) * 0.12, 0.025, hotWhite, 0, 0, 0, spark).rotation.set(i * 1.1, i * 0.7, i * 1.9);
+  spark.traverse((o) => (o.castShadow = o.receiveShadow = false));
+  const sparkLight = new THREE.PointLight(0xfff0a0, 0, 4, 1.6);
+  spark.add(sparkLight);
+  spark.children.forEach((o) => o !== sparkLight && (o.visible = false));
+  scene.add(spark);
+
   const hemi = new THREE.HemisphereLight(0xc7d4dc, 0x4a2f1c, 0.75);
   scene.add(hemi);
   const key = new THREE.SpotLight(0xffd9a0, 260, 0, 0.95, 0.7, 2);
@@ -514,6 +525,7 @@ export function buildScene(projects: { slug: string; name: string; years: string
 
   return {
     scene, monitor, tower, room, parts, disks, screw,
+    spark: { group: spark, light: sparkLight },
     panel: { obj: tower.panel, closed: panelClosed, aside: panelAside, path: new THREE.CatmullRomCurve3([panelClosed.pos, ...panelOut, panelAside.pos]) },
     lights: { hemi, key, lampLight, glow, inside },
     hits: [tower.group, tower.panel, monitor.group, room.lamp, ...room.notes, screw, ...Object.values(parts).map((p) => p.obj), ...Object.values(disks).map((d) => d.obj)] as THREE.Object3D[],

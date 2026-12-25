@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/machine.css";
+import "../styles/fault.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Palette from "../components/Palette.astro";
@@ -48,6 +49,14 @@ const ogImage = new URL(url(`og/${await cardFor(Astro.url.pathname)}.png`), Astr
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>if (localStorage.getItem("vdac:crt") !== "off") document.documentElement.dataset.crt = "on";</script>
+    <script is:inline>
+      // parts still loose, before first paint (src/scripts/fault.ts); without scripts the whole page shows
+      {
+        const seated = (sessionStorage.getItem("vdac:seated") ?? "").split(" ");
+        const loose = ["hdd", "ram", "nic"].filter((id) => !seated.includes(id));
+        if (loose.length) document.documentElement.dataset.loose = loose.join(" ");
+      }
+    </script>
     <ClientRouter />
   </head>
   <body>

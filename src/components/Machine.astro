@@ -75,6 +75,13 @@ const work = now.sections.find((s) => s.label === "Work");
     <h2>Network card</h2>
     <p class="machine__role">How to reach me.</p>
     <dl>{contact.map((c) => <div><dt>{c.name}</dt><dd>{c.href ? <a class="link" href={c.href} {...external(c.href)}>{c.text}</a> : c.text}</dd></div>)}</dl>
+    <p class="machine__role">What I've put out there.</p>
+    <dl>
+      {projects.map((p) => (
+        <div><dt>{p.years ?? p.kind}</dt><dd><a class="link" href={url(`projects#${p.slug}`)}>{p.name}</a><span class="machine__sum">{p.summary}</span></dd></div>
+      ))}
+    </dl>
+    <p><a class="link" href={url("projects")}>All projects</a></p>
   </template>
   <template data-part="psu">
     <h2>Power supply</h2>
