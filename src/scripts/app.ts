@@ -1,7 +1,8 @@
 import { navigate } from "astro:transitions/client";
 import { openConsole, consoleOpen, wireConsole } from "./console";
-import { click, soundOn, setSound, syncSound } from "./sound";
+import { click, loadHits, soundOn, setSound, syncSound } from "./sound";
 import { tick, nowPlaying } from "./life";
+import { forceSeat, looseParts, syncLoose } from "./fault";
 import { crtOn, setCrt, syncCrt, wireCrtCursor } from "./crt";
 
 type Item = { group: string; label: string; hint?: string; href: string; keywords?: string };
@@ -293,6 +294,8 @@ document.addEventListener("astro:page-load", () => {
   document.querySelectorAll("[data-action=sound]").forEach((b) => b.addEventListener("click", () => setSound(!soundOn())));
   document.querySelectorAll("[data-action=crt]").forEach((b) => b.addEventListener("click", () => setCrt(!crtOn())));
   document.querySelectorAll("[data-action=machine]").forEach((b) => b.addEventListener("click", stepBack));
+  document.querySelectorAll("[data-action=force]").forEach((b) => b.addEventListener("click", forceSeat));
+  if (looseParts().length && document.querySelector("[data-action=force]")) loadHits();
   syncSound();
   syncCrt();
   wirePalette();
@@ -303,8 +306,11 @@ document.addEventListener("astro:page-load", () => {
   nowPlaying();
 });
 
-// ClientRouter copies the new page's <html> attributes over ours; put CRT mode back before it paints.
-document.addEventListener("astro:after-swap", syncCrt);
+// ClientRouter copies the new page's <html> attributes over ours; put CRT mode and the loose parts back before it paints.
+document.addEventListener("astro:after-swap", () => {
+  syncCrt();
+  syncLoose();
+});
 wireCrtCursor();
 
 setInterval(tick, 30_000);

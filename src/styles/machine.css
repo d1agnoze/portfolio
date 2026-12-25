@@ -88,6 +88,7 @@ html[data-machine] .crt, html[data-machine] .crt::after { animation: none; }
 .machine__card dd { color: var(--fg); overflow-wrap: anywhere; }
 .machine__card dd b { display: block; font-weight: 500; }
 .machine__card dd span { color: var(--fg-body); }
+.machine__card .machine__sum { display: block; }
 .machine__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; position: sticky; bottom: 0; padding: 0.8rem 0 1.2rem; background: var(--bg); }
 
 @media (max-width: 899px) {

@@ -1,5 +1,6 @@
 ---
 import Shell from "../layouts/Shell.astro";
+import Fault from "../components/Fault.astro";
 import { external } from "../lib/url";
 import { projects } from "../data/projects";
 ---
@@ -10,35 +11,43 @@ import { projects } from "../data/projects";
     <p class="side__lead">Things I've built at work and on my own.</p>
   </Fragment>
 
-  <div class="bar"><span class="bar__title">{projects.length} projects</span></div>
-  {
-    projects.map((p) => (
-      <section class="entry" id={p.slug} aria-labelledby={`${p.slug}-name`}>
-        <div class="entry__aside">
-          {p.years && <div>{p.years}</div>}
-          <div>{p.kind}</div>
-        </div>
-        <div class="entry__body">
-          <h2 class="entry__title entry__title--big" id={`${p.slug}-name`}>{p.name}</h2>
-          <p class="row__sub">{p.summary}</p>
-          <p>{p.description}</p>
-          {p.highlights && (
-            <ul class="highlights">
-              {p.highlights.map((h) => <li>{h}</li>)}
-            </ul>
-          )}
-          {(p.stack.length > 0 || p.details.length > 0) && (
-            <p class="entry__meta">
-              {[...p.details.map(([k, v]) => `${k}: ${v}`), ...(p.stack.length ? [`stack: ${p.stack.join(", ")}`] : [])].join("   ")}
-            </p>
-          )}
-          {p.links.length > 0 && (
-            <p class="entry__links">
-              {p.links.map((l) => <a class="link" href={l.href} {...external(l.href)}>{l.label}</a>)}
-            </p>
-          )}
-        </div>
-      </section>
-    ))
-  }
+  <Fault
+    needs="nic"
+    code="ENETDOWN"
+    error="e1000e 0000:00:1f.6 eth0: NIC Link is Down"
+    hint="Projects are served from another box, and the link to it keeps flapping. The driver loads clean, so check that the card is seated."
+  />
+  <div class="page" data-needs="nic">
+    <div class="bar"><span class="bar__title">{projects.length} projects</span></div>
+    {
+      projects.map((p) => (
+        <section class="entry" id={p.slug} aria-labelledby={`${p.slug}-name`}>
+          <div class="entry__aside">
+            {p.years && <div>{p.years}</div>}
+            <div>{p.kind}</div>
+          </div>
+          <div class="entry__body">
+            <h2 class="entry__title entry__title--big" id={`${p.slug}-name`}>{p.name}</h2>
+            <p class="row__sub">{p.summary}</p>
+            <p>{p.description}</p>
+            {p.highlights && (
+              <ul class="highlights">
+                {p.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            )}
+            {(p.stack.length > 0 || p.details.length > 0) && (
+              <p class="entry__meta">
+                {[...p.details.map(([k, v]) => `${k}: ${v}`), ...(p.stack.length ? [`stack: ${p.stack.join(", ")}`] : [])].join("   ")}
+              </p>
+            )}
+            {p.links.length > 0 && (
+              <p class="entry__links">
+                {p.links.map((l) => <a class="link" href={l.href} {...external(l.href)}>{l.label}</a>)}
+              </p>
+            )}
+          </div>
+        </section>
+      ))
+    }
+  </div>
 </Shell>

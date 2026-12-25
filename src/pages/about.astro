@@ -1,5 +1,6 @@
 ---
 import Shell from "../layouts/Shell.astro";
+import Fault from "../components/Fault.astro";
 import { external } from "../lib/url";
 import ExperienceList from "../components/ExperienceList.astro";
 import SkillList from "../components/SkillList.astro";
@@ -13,56 +14,65 @@ import { profile, education, certifications, contact } from "../data/profile";
     {profile.description.slice(1).map((d) => <p class="side__note">{d}</p>)}
   </Fragment>
 
-  <section class="section" aria-labelledby="experience">
-    <div class="bar"><h2 class="bar__title" id="experience">Experience</h2></div>
-    <ExperienceList />
-  </section>
+  <Fault
+    needs="hdd"
+    code="EIO"
+    error="EXT4-fs error (device sda1): ext4_find_entry:1455: inode #131074: comm nginx: reading directory lblock 0"
+    hint="The CV is on this disk, but the directory it's in won't read. SMART says the drive is healthy, so check the cabling first."
+  />
+  <div class="page" data-needs="hdd">
+    <section class="section" aria-labelledby="experience">
+      <div class="bar"><h2 class="bar__title" id="experience">Experience</h2></div>
+      <ExperienceList />
+    </section>
 
-  <section class="section" aria-labelledby="education">
-    <div class="bar"><h2 class="bar__title" id="education">Education</h2></div>
-    {
-      education.map((e) => (
-        <div class="entry">
-          <div class="entry__aside">{e.period}</div>
-          <div class="entry__body">
-            <h3 class="entry__title">{e.school}</h3>
-            <p>{e.major}</p>
-          </div>
-        </div>
-      ))
-    }
-  </section>
-
-  <section class="section" aria-labelledby="skills">
-    <div class="bar"><h2 class="bar__title" id="skills">Skills</h2></div>
-    <SkillList />
-  </section>
-
-  <section class="section" aria-labelledby="certifications">
-    <div class="bar"><h2 class="bar__title" id="certifications">Certifications</h2></div>
-    {
-      certifications.map((c) => (
-        <div class="entry">
-          <div class="entry__aside">{c.year}</div>
-          <div class="entry__body">
-            <a class="link entry__title" href={c.href} {...external(c.href)}>{c.name}</a>
-          </div>
-        </div>
-      ))
-    }
-  </section>
-
-  <section class="section" id="contact" aria-labelledby="contact-title">
-    <div class="bar"><h2 class="bar__title" id="contact-title">Contact</h2></div>
-    <dl class="entry kv-entry">
+    <section class="section" aria-labelledby="education">
+      <div class="bar"><h2 class="bar__title" id="education">Education</h2></div>
       {
-        contact.map((c) => (
-          <div class="kv-row">
-            <dt class="entry__aside">{c.name}</dt>
-            <dd>{c.href ? <a class="link" href={c.href} {...external(c.href)}>{c.text}</a> : c.text}</dd>
+        education.map((e) => (
+          <div class="entry">
+            <div class="entry__aside">{e.period}</div>
+            <div class="entry__body">
+              <h3 class="entry__title">{e.school}</h3>
+              <p>{e.major}</p>
+            </div>
           </div>
         ))
       }
-    </dl>
-  </section>
+    </section>
+
+    <section class="section" aria-labelledby="skills" data-needs="ram">
+      <div class="bar"><h2 class="bar__title" id="skills">Skills</h2></div>
+      <p class="eof">Segmentation fault (core dumped)</p>
+      <SkillList />
+    </section>
+
+    <section class="section" aria-labelledby="certifications">
+      <div class="bar"><h2 class="bar__title" id="certifications">Certifications</h2></div>
+      {
+        certifications.map((c) => (
+          <div class="entry">
+            <div class="entry__aside">{c.year}</div>
+            <div class="entry__body">
+              <a class="link entry__title" href={c.href} {...external(c.href)}>{c.name}</a>
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="bar"><h2 class="bar__title" id="contact-title">Contact</h2></div>
+      <dl class="entry kv-entry">
+        {
+          contact.map((c) => (
+            <div class="kv-row">
+              <dt class="entry__aside">{c.name}</dt>
+              <dd>{c.href ? <a class="link" href={c.href} {...external(c.href)}>{c.text}</a> : c.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
 </Shell>

@@ -6,6 +6,7 @@ import { navigate } from "astro:transitions/client";
 import { bakeScene, buildScene, SCREEN, type Bench, type PartId, type Pose } from "./models";
 import { createStage, type Stage } from "./stage";
 import { playBootLog } from "../boot-log";
+import { looseParts, seat, SECTIONS, type LoosePart } from "../fault";
 import { click, syncSound, setSound, soundOn, tone, seek } from "../sound";
 
 const PARTS: PartId[] = ["cpu", "ram", "hdd", "nic", "psu"];
@@ -15,7 +16,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clamp = THREE.MathUtils.clamp;
 
-type Where = "in" | "hand" | "desk";
+type Where = "in" | "loose" | "hand" | "desk";
 type Mover = { obj: THREE.Object3D; queue: Pose[]; inside?: boolean }; // inside: passes through the open side of the case
 
 let stage: Stage | undefined;
@@ -38,6 +39,8 @@ let assembling = false;
 let job = 0; // cancels an older auto-assembly
 let picture: string | null = null; // text on the tube instead of the page
 let run = 0; // cancels an older boot or disk read
+let hintLoose = false; // say that something is loose once the camera has stepped back
+const sparking = { next: 0, until: 0, id: undefined as PartId | undefined };
 
 let scroll = 0;
 let stick = 0;
@@ -57,8 +60,15 @@ function button(what: string, label: string, state: "a" | "b") {
   b.setAttribute("aria-label", label);
   b.dataset.state = state;
 }
-const listed = (ids: PartId[]) => ids.map((id) => NAMES[id]).join(", ").replace(/, ([^,]*)$/, " and $1");
-const missing = () => PARTS.filter((id) => where[id] !== "in");
+const list = (words: string[]) => words.join(", ").replace(/, ([^,]*)$/, " and $1");
+const listed = (ids: PartId[]) => list(ids.map((id) => NAMES[id]));
+const missing = () => PARTS.filter((id) => where[id] === "hand" || where[id] === "desk");
+const loose = () => PARTS.filter((id) => where[id] === "loose");
+/** Reseated, but the machine only finds them when it starts: their sections wait for a restart. */
+const pushed = new Set<LoosePart>();
+const pending = () => looseParts().filter((id) => pushed.has(id) && where[id] === "in");
+const sections = (ids: LoosePart[]) => list(ids.map((id) => SECTIONS[id]));
+const Name = (id: PartId) => NAMES[id][0].toUpperCase() + NAMES[id].slice(1);
 
 /* ── the page on the monitor ───────────────────────────── */
 function placePage() {
@@ -86,6 +96,7 @@ function dressPage() {
 
 function undressPage() {
   delete root.dataset.machine;
+  delete root.dataset.spark;
   const b = document.body;
   b.inert = false;
   b.removeAttribute("style");
@@ -189,7 +200,7 @@ function handPose(id: PartId): Pose {
 function take(id: PartId) {
   if (held === id) return;
   if (held) setAside();
-  const fromCase = where[id] === "in";
+  const fromCase = where[id] === "in" || where[id] === "loose";
   if (fromCase && !caseOpen) openCase();
   job++; // pulling something out stops an auto-assembly
   assembling = false;
@@ -204,7 +215,7 @@ function take(id: PartId) {
   if (fromCase && power !== "off") {
     cutPower();
     say(`You pulled the ${NAMES[id]} while it was running. The machine is off.`);
-  } else say(`${NAMES[id][0].toUpperCase()}${NAMES[id].slice(1)}. Drag to turn it over.`);
+  } else say(`${Name(id)}. Drag to turn it over.`);
   const card = $("[data-m=card]");
   $("[data-m=text]").replaceChildren(host!.querySelector<HTMLTemplateElement>(`template[data-part=${id}]`)!.content.cloneNode(true));
   card.hidden = false;
@@ -230,11 +241,18 @@ function setAside() {
 function putBack(id: PartId) {
   const p = bench.parts[id];
   if (!caseOpen) openCase();
+  const wasLoose = where[id] === "loose";
   where[id] = "in";
-  through(p.obj, p.gate, p.slot);
+  if (wasLoose) through(p.obj, p.slot);
+  else through(p.obj, p.gate, p.slot);
   if (held === id) release();
   setTimeout(() => click("enter"), 320);
-  say(advice());
+  const back = (looseParts() as PartId[]).includes(id) ? (id as LoosePart) : undefined;
+  if (back) pushed.add(back);
+  if (back && !assembling) {
+    const rest = missing().length || loose().length ? ` ${advice()}` : "";
+    say(`${Name(id)} seated. ${power === "off" ? "Press power" : "Restart"} to load ${sections(pending())}.${rest}`);
+  } else say(advice());
   sync();
 }
 
@@ -242,14 +260,16 @@ function advice(): string {
   if (assembling) return "Putting it back together.";
   const out = missing();
   if (out.length) return `Still out: ${listed(out)}.`;
-  return power === "off" ? "Everything is back in. Press power." : "";
+  if (loose().length) return `Still loose: ${listed(loose())}.`;
+  if (power === "off") return "Everything is back in. Press power.";
+  return pending().length ? `Restart to load ${sections(pending())}.` : "";
 }
 
 function openCase() {
   if (caseOpen) return;
   caseOpen = true;
   click("enter");
-  say("Pull a part out to see what it does.");
+  say(loose().length ? `Loose: ${listed(loose())}. Take ${loose().length > 1 ? "each one" : "it"} out and put it back.` : "Pull a part out to see what it does.");
   sync();
 }
 
@@ -262,7 +282,7 @@ function closeCase() {
   sync();
 }
 
-const whole = () => !caseOpen && power !== "off" && !assembling && !missing().length;
+const whole = () => !caseOpen && power !== "off" && !assembling && !missing().length && !pending().length;
 
 /**
  * Everything back in its place, case closed, power on. With an address, that page is what the machine starts up with,
@@ -282,7 +302,7 @@ async function assemble(href?: string) {
     while (!done()) if (!(await pause(50))) return false;
     return me === job;
   };
-  const out = missing();
+  const out = [...missing(), ...loose()];
   if (out.length && !caseOpen) openCase();
   if (!(await until(() => !blocked()))) return;
   for (const id of out) {
@@ -299,6 +319,12 @@ async function assemble(href?: string) {
   if (href) {
     await navigate(href);
     if (me !== job) return;
+  }
+  if (power === "on" && pending().length) {
+    cutPower();
+    say("Restarting.");
+    sync();
+    if (!(await pause(700))) return;
   }
   assembling = false;
   if (power === "off") await pressPower();
@@ -387,11 +413,16 @@ async function pressPower() {
   display(null);
   tone(660, 0.08);
   tone(990, 0.12, 0.1);
+  const found = pending();
+  const titles = found.map((id) => seat(id)?.querySelector("h2"));
+  const title = titles.find((el) => el);
+  if (title) reveal(`#${title.id}`);
+  const loaded = found.length ? `${sections(found)} ${found.length > 1 ? "load" : "loads"} again. ` : "";
   if (apart) {
     apart = false;
     bench.screw.visible = true;
-    say("It works. There is one screw left over. There always is.");
-  } else say("Back on.");
+    say(`${loaded || "It works. "}There is one screw left over. There always is.`);
+  } else say(loaded ? loaded + advice() : "Back on.");
   sync();
 }
 
@@ -432,6 +463,15 @@ async function insert(slug: string) {
   }
   await sleep(350);
   if (me !== run) return;
+  if (looseParts().includes("nic")) {
+    display(`${shown}\nTypeError: Failed to fetch\nnet::ERR_CONNECTION_RESET`);
+    say(`The disk is fine. The network card ${where.nic === "loose" ? "is loose" : "needs a restart"}.`);
+    await sleep(2600);
+    if (me !== run) return;
+    eject();
+    display(null);
+    return sync();
+  }
   await navigate(link.dataset.href!);
   await sleep(300);
   if (me !== run || !open) return;
@@ -474,7 +514,8 @@ function sync() {
   for (const id of PARTS) {
     const b = $(`[data-take=${id}]`);
     b.dataset.where = where[id];
-    b.setAttribute("aria-pressed", String(where[id] !== "in"));
+    b.setAttribute("aria-pressed", String(missing().includes(id)));
+    b.setAttribute("aria-label", where[id] === "loose" ? `${Name(id)} (loose)` : Name(id));
   }
   bench.tower.powerLed.color.set(power === "off" ? 0x24381d : 0x00ff41);
   bench.tower.mhz.color.set(power === "off" ? 0x2a2a2a : 0xffffff);
@@ -599,7 +640,7 @@ function wirePointer() {
       const part = id as PartId;
       if (where[part] === "desk") near(bench.parts[part].slot.pos, reach) ? putBack(part) : send(d.obj, bench.parts[part].desk);
       else if (pulled) take(part);
-      else send(d.obj, bench.parts[part].slot);
+      else send(d.obj, where[part] === "loose" ? bench.parts[part].loose : bench.parts[part].slot);
     }
   };
   canvas.addEventListener("pointerup", end);
@@ -628,6 +669,32 @@ function aimView() {
     want.target.set(0.55, 1.85, 0.6);
     Object.assign(want, { yaw: 0.05, pitch: 0.3, dist: 16.4 * Math.max(1, 1.35 / aspect) });
   }
+}
+
+/** Loose parts make contact now and then: a spark, a twitch, and the picture jumps. Never more than twice a second. */
+function crackle(now: number) {
+  const { group, light } = bench.spark;
+  if (sparking.id && (now > sparking.until || where[sparking.id] !== "loose" || movers.has(bench.parts[sparking.id].obj))) {
+    const { obj, loose: rest } = bench.parts[sparking.id];
+    if (where[sparking.id] === "loose" && !movers.has(obj)) obj.position.copy(rest.pos);
+    sparking.id = undefined;
+    light.intensity = 0;
+    group.children.forEach((o) => o !== light && (o.visible = false));
+    delete root.dataset.spark;
+  }
+  if (still.matches || power === "off" || leaving || !caseOpen || blocked() || now < sparking.next) return;
+  const ready = loose().filter((id) => !movers.has(bench.parts[id].obj));
+  if (!ready.length) return;
+  const id = ready[Math.floor(Math.random() * ready.length)];
+  const { obj, slot, gate, loose: rest } = bench.parts[id];
+  Object.assign(sparking, { id, until: now + 90, next: now + 600 + Math.random() * 1300 });
+  obj.position.lerpVectors(rest.pos, slot.pos, 0.6);
+  group.position.subVectors(gate.pos, slot.pos).setLength(id === "hdd" ? 0.6 : 0.42).add(slot.pos); // on its near edge
+  group.rotation.set(Math.random() * 6, Math.random() * 6, 0);
+  group.children.forEach((o) => (o.visible = true));
+  light.intensity = 9;
+  root.dataset.spark = "";
+  tone(1800 + Math.random() * 900, 0.012);
 }
 
 const pose: Pose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() };
@@ -662,6 +729,10 @@ function frame(now: number) {
   blend = clamp(blend + (still.matches ? 1 : dt / 1.9) * (leaving ? -1 : 1), 0, 1);
   if (leaving && blend === 0) return finish();
   aimCamera(dt);
+  if (hintLoose && blend === 1) {
+    hintLoose = false;
+    if (!caseOpen && power === "on") say(loose().length ? "Something in there is loose. Open the case." : advice());
+  }
   if (held && !(drag?.moved && !drag.obj)) {
     const m = movers.get(bench.parts[held].obj);
     if (m) m.queue[m.queue.length - 1] = handPose(held);
@@ -670,10 +741,11 @@ function frame(now: number) {
   const moving = movers.size > 0 || panelMoving(); // shadows are only redrawn when something moves
   movePanel(dt);
   moveAll(dt);
+  crackle(now);
   const psu = bench.parts.psu.obj;
-  const { plugged, loose } = psu.userData.leads as Record<string, THREE.Object3D>;
+  const { plugged, loose: dangling } = psu.userData.leads as Record<string, THREE.Object3D>;
   plugged.visible = where.psu === "in" && !movers.has(psu);
-  loose.visible = !plugged.visible;
+  dangling.visible = !plugged.visible;
 
   const { lights, room, tower } = bench;
   const ease = (light: { intensity: number }, to: number) => (light.intensity += (to - light.intensity) * (1 - Math.exp(-dt * 12)));
@@ -720,10 +792,11 @@ function onSwap() {
 
 function reset() {
   for (const id of PARTS) {
-    where[id] = "in";
-    const { obj, slot } = bench.parts[id];
-    obj.position.copy(slot.pos);
-    obj.quaternion.copy(slot.quat);
+    where[id] = looseParts().some((p) => p === id && !pushed.has(p)) ? "loose" : "in";
+    const { obj, slot, loose: askew } = bench.parts[id];
+    const at = where[id] === "loose" ? askew : slot;
+    obj.position.copy(at.pos);
+    obj.quaternion.copy(at.quat);
   }
   for (const d of Object.values(bench.disks)) {
     d.obj.position.copy(d.desk.pos);
@@ -734,6 +807,7 @@ function reset() {
   movers.clear();
   held = reading = undefined;
   caseOpen = apart = leaving = assembling = false;
+  hintLoose = looseParts().length > 0;
   power = "on";
   blend = 0;
   Object.assign(orbit, { yaw: 0, pitch: 0, zoom: 1, tYaw: 0, tPitch: 0, tZoom: 1 });
@@ -753,7 +827,7 @@ function mountUi() {
     if (!el || leaving) return;
     if (el.dataset.take) {
       const id = el.dataset.take as PartId;
-      return where[id] === "in" ? take(id) : where[id] === "hand" ? setAside() : putBack(id);
+      return where[id] === "in" || where[id] === "loose" ? take(id) : where[id] === "hand" ? setAside() : putBack(id);
     }
     if (el.dataset.disk) return void insert(el.dataset.disk);
     if (el instanceof HTMLAnchorElement) {
@@ -836,6 +910,6 @@ function finish() {
   host!.classList.remove("is-leaving");
   undressPage();
   scrollTo({ top: y, behavior: "instant" });
-  document.querySelector<HTMLElement>("[data-action=machine]")?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+  document.querySelector<HTMLElement>(".dock__button")?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
   open = leaving = false;
 }

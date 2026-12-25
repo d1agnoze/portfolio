@@ -5,6 +5,7 @@ import ExperienceList from "../components/ExperienceList.astro";
 import SkillList from "../components/SkillList.astro";
 import Fetch from "../components/Fetch.astro";
 import Activity from "../components/Activity.astro";
+import Fault from "../components/Fault.astro";
 import { url } from "../lib/url";
 import { profile, contact, giscus } from "../data/profile";
 import { projects } from "../data/projects";
@@ -65,24 +66,27 @@ const links = [
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="experience">
+  <section class="section" aria-labelledby="experience" data-needs="hdd">
     <div class="bar">
       <h2 class="bar__title" id="experience">Experience</h2>
       <div class="bar__end"><a href={url("about")}>Full CV</a></div>
     </div>
+    <p class="eof">Error: EIO: i/o error, read</p>
     <ExperienceList />
   </section>
 
-  <section class="section" aria-labelledby="expertise">
+  <section class="section" aria-labelledby="expertise" data-needs="ram">
     <div class="bar"><h2 class="bar__title" id="expertise">Expertise</h2></div>
+    <p class="eof">Error: Segmentation fault (core dumped)</p>
     <SkillList />
   </section>
 
-  <section class="section" aria-labelledby="projects">
+  <section class="section" aria-labelledby="projects" data-needs="nic">
     <div class="bar">
       <h2 class="bar__title" id="projects">Projects</h2>
       <div class="bar__end"><a href={url("projects")}>All projects</a></div>
     </div>
+    <p class="eof">Error: Failed to fetch net::ERR_CONNECTION_RESET</p>
     <ul class="rows" role="list" data-rows>
       {
         projects.map((p) => (
@@ -100,5 +104,7 @@ const links = [
       }
     </ul>
   </section>
+<Fault />
+
 
 </Shell>

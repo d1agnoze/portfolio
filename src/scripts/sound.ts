@@ -1,4 +1,7 @@
-// Keyboard clicks, synthesised with Web Audio (no audio files). Off unless the visitor turns them on.
+// Keyboard clicks, synthesised with Web Audio (no audio files, except the two hits in public/sfx). Off unless the visitor turns them on
+// (hits is the exception).
+import { url } from "../lib/url";
+
 const KEY = "vdac:sound";
 let ctx: AudioContext | undefined;
 
@@ -53,6 +56,147 @@ export function tone(freq: number, length: number, at = 0) {
   osc.connect(gain).connect(ctx.destination);
   osc.start(start);
   osc.stop(start + length);
+}
+
+const samples: { hit?: AudioBuffer; counter?: AudioBuffer } = {};
+/** Loads the recorded hits ahead of time, so they land with the shake. Without them, hits() makes its own. */
+export async function loadHits() {
+  if (samples.hit || localStorage.getItem(KEY) === "off") return;
+  const decoder = new OfflineAudioContext(1, 1, 44100); // unlike a live context, allowed before the first click
+  await Promise.all(
+    (["hit", "counter"] as const).map(async (name) => {
+      const res = await fetch(url(`sfx/${name}.mp3`));
+      if (res.ok) samples[name] = await decoder.decodeAudioData(await res.arrayBuffer());
+    }),
+  ).catch(() => {});
+}
+
+/**
+ * A fist into the side of the monitor, fighting-game style: crack, crunch and a boom, all overdriven. A counter hit is
+ * the bigger one, with a metallic clang, an electric sizzle and an echo.
+ */
+function hit(ac: AudioContext, t: number, counter = false) {
+  const sample = samples[counter ? "counter" : "hit"];
+  if (sample) {
+    const src = ac.createBufferSource();
+    src.buffer = sample;
+    src.connect(ac.destination);
+    return src.start(t);
+  }
+
+  // everything goes through the same overdrive, then a limiter so it gets dense instead of clipping
+  const drive = ac.createWaveShaper();
+  drive.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * (counter ? 5 : 3)));
+  const limit = ac.createDynamicsCompressor();
+  limit.threshold.value = -14;
+  limit.ratio.value = 12;
+  limit.attack.value = 0.002;
+  limit.release.value = 0.12;
+  const out = ac.createGain();
+  out.gain.value = counter ? 1.05 : 1;
+  drive.connect(limit).connect(out).connect(ac.destination);
+
+  const fade = (peak: number, length: number, to: AudioNode = drive) => {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    g.connect(to);
+    return g;
+  };
+  const noise = (type: BiquadFilterType, from: number, to: number, q: number, length: number, target: AudioNode) => {
+    const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * length), ac.sampleRate);
+    const d = buffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    const filter = ac.createBiquadFilter();
+    filter.type = type;
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, t);
+    filter.frequency.exponentialRampToValueAtTime(to, t + length);
+    src.connect(filter).connect(target);
+    src.start(t);
+  };
+  const note = (type: OscillatorType, from: number, to: number, length: number, target: AudioNode) => {
+    const osc = ac.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + length * 0.5);
+    osc.connect(target);
+    osc.start(t);
+    osc.stop(t + length);
+  };
+
+  noise("highpass", 2500, 1200, 0.7, 0.04, fade(0.9, 0.04)); // crack
+  noise("bandpass", 1800, 220, 0.8, 0.2, fade(1, counter ? 0.2 : 0.13)); // crunch
+  note("sine", 210, counter ? 36 : 52, counter ? 0.55 : 0.28, fade(1, counter ? 0.55 : 0.28)); // boom
+  note("triangle", 420, 120, 0.12, fade(0.5, 0.12)); // punch, for speakers with no bass
+  if (!counter) return;
+
+  const echo = ac.createDelay(0.5);
+  echo.delayTime.value = 0.11;
+  const feedback = ac.createGain();
+  feedback.gain.value = 0.38;
+  echo.connect(feedback).connect(echo);
+  const wet = ac.createGain();
+  wet.gain.value = 0.45;
+  echo.connect(wet).connect(limit);
+  const tail = ac.createGain();
+  tail.connect(limit);
+  tail.connect(echo);
+  for (const f of [587, 1181, 1733, 2689, 3541]) note("square", f, f * 0.97, 0.4, fade(0.07, 0.4, tail)); // clang
+  const buzz = ac.createGain(); // sizzle: noise chopped 55 times a second
+  buzz.gain.value = 0.5;
+  const chop = ac.createOscillator();
+  const depth = ac.createGain();
+  chop.type = "square";
+  chop.frequency.value = 55;
+  depth.gain.value = 0.5;
+  chop.connect(depth).connect(buzz.gain);
+  chop.start(t);
+  chop.stop(t + 0.5);
+  buzz.connect(fade(0.55, 0.5, tail));
+  noise("bandpass", 5200, 1400, 2.5, 0.5, buzz);
+}
+
+/**
+ * Two hits, `gap` seconds apart, calling `land` as each one is heard. That is later than when it is played (a fifth of a
+ * second is normal, Bluetooth takes longer), and the browser's idea of the delay keeps growing while the output starts
+ * up, so it is asked again every frame.
+ * It answers a button press and is half the joke, so it plays unless the visitor has switched sound off themselves.
+ */
+export async function hits(gap: number, land: (counter: boolean) => void) {
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let ac: AudioContext | undefined;
+  let start = 0;
+  if (localStorage.getItem(KEY) !== "off") {
+    try {
+      ctx ??= new AudioContext();
+      await Promise.race([ctx.resume(), wait(400)]);
+      if (ctx.state === "running") {
+        ac = ctx;
+        // an output that has just started needs a moment before it reports its delay right
+        start = ac.currentTime + (ac.currentTime < 0.4 ? 0.2 : 0.02);
+        hit(ac, start);
+        hit(ac, start + gap, true);
+      }
+    } catch {
+      // no audio device: shake in silence
+    }
+  }
+  const began = performance.now();
+  for (const at of [0, gap]) {
+    const latest = began + at * 1000 + (ac ? 800 : 0); // whatever the clock says, don't keep them waiting
+    const due = () => {
+      if (!ac) return latest;
+      const { contextTime = 0, performanceTime = 0 } = ac.getOutputTimestamp();
+      if (!contextTime || !performanceTime) return latest; // nothing has come out yet
+      return Math.min(performanceTime + (start + at - contextTime) * 1000, latest);
+    };
+    while (performance.now() < due() - 8) await wait(4); // 8: half a frame, the shake shows on the next one
+    land(at > 0);
+  }
 }
 
 /** A drive head stepping across a disk. */
