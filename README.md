@@ -46,6 +46,6 @@ Text goes here.
 | `src/scripts/life.ts`, `sound.ts` | local clock, status and uptime in the sidebar, Last.fm, keyboard clicks |
 | `src/components/Boot.astro` | the boot sequence on the home page (CRT mode only); any key or click skips it |
 | `src/scripts/boot-log.ts` | plays the kernel log, for the boot sequence and for the 3D computer when it starts up |
-| `src/lib/github.ts` | the GitHub activity graph, read from github.com at build time (rebuilt nightly) |
+| `src/lib/github.ts` | the GitHub activity graph: read from github.com at build time, then refreshed in the browser through github-contributions-api.jogruber.de (drawn by `src/lib/activity.ts`) |
 | `src/pages/og/[...key].png.ts` | share images, drawn as SVG and rendered to PNG with sharp |
 | `astro.config.mjs` | `site`: the domain used for canonical URLs, RSS and the sitemap |
