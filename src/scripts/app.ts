@@ -192,7 +192,7 @@ function wirePalette() {
 
 /* ── lists: J/K move between rows ──────────────────────── */
 function rows(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>("main .row:is(a, button)")].filter(
+  return [...document.querySelectorAll<HTMLElement>("main :is(a.row, button.row, a.project)")].filter(
     (r) => r.offsetParent !== null,
   );
 }

@@ -1,0 +1,22 @@
+---
+// Jobs on the home page: oldest on the left, each as wide as the years it lasted. What I did there is on /about (ExperienceList).
+import { experience } from "../data/profile";
+
+const thisYear = new Date().getFullYear();
+const jobs = experience.map((e) => {
+  const [from, to] = e.period.split(/\s*[–-]\s*/).map(Number); // "Present" is NaN
+  return { ...e, current: !to, years: Math.max(1, (to || thisYear) - from) };
+});
+---
+
+<ol class="timeline" role="list">
+  {
+    jobs.map((j) => (
+      <li class:list={["timeline__job", j.current && "timeline__job--current"]} style={`--years: ${j.years}`}>
+        <p class="timeline__period">{j.period}</p>
+        <h3 class="timeline__company">{j.company}</h3>
+        <p class="timeline__title">{j.title}</p>
+      </li>
+    ))
+  }
+</ol>

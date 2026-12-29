@@ -1,14 +1,14 @@
 ---
 import Shell from "../layouts/Shell.astro";
 import Boot from "../components/Boot.astro";
-import ExperienceList from "../components/ExperienceList.astro";
-import SkillList from "../components/SkillList.astro";
 import Fetch from "../components/Fetch.astro";
 import Activity from "../components/Activity.astro";
+import ProjectList from "../components/ProjectList.astro";
+import Timeline from "../components/Timeline.astro";
+import ToolLogos from "../components/ToolLogos.astro";
 import Fault from "../components/Fault.astro";
 import { url } from "../lib/url";
 import { profile, contact, giscus } from "../data/profile";
-import { projects } from "../data/projects";
 import { reviews } from "../data/reviews";
 import { logos } from "../lib/llm-logos";
 
@@ -66,45 +66,29 @@ const links = [
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="experience" data-needs="hdd">
-    <div class="bar">
-      <h2 class="bar__title" id="experience">Experience</h2>
-      <div class="bar__end"><a href={url("about")}>Full CV</a></div>
-    </div>
-    <p class="eof">Error: EIO: i/o error, read</p>
-    <ExperienceList />
-  </section>
-
-  <section class="section" aria-labelledby="expertise" data-needs="ram">
-    <div class="bar"><h2 class="bar__title" id="expertise">Expertise</h2></div>
-    <p class="eof">Error: Segmentation fault (core dumped)</p>
-    <SkillList />
-  </section>
-
   <section class="section" aria-labelledby="projects" data-needs="nic">
     <div class="bar">
       <h2 class="bar__title" id="projects">Projects</h2>
       <div class="bar__end"><a href={url("projects")}>All projects</a></div>
     </div>
     <p class="eof">Error: Failed to fetch net::ERR_CONNECTION_RESET</p>
-    <ul class="rows" role="list" data-rows>
-      {
-        projects.map((p) => (
-          <li>
-            <a class="row" href={url(`projects#${p.slug}`)}>
-              <span class="row__date">{p.years ?? p.kind}</span>
-              <span class="row__main">
-                <span class="row__title">{p.name}</span>
-                <span class="row__sub">{p.summary}</span>
-              </span>
-              <span class="row__meta">{p.stack.join(", ")}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <ProjectList />
   </section>
-<Fault />
 
+  <section class="section" aria-labelledby="experience" data-needs="hdd">
+    <div class="bar">
+      <h2 class="bar__title" id="experience">Experience</h2>
+      <div class="bar__end"><a href={url("about")}>Full CV</a></div>
+    </div>
+    <p class="eof">Error: EIO: i/o error, read</p>
+    <Timeline />
+  </section>
 
+  <section class="section" aria-labelledby="expertise" data-needs="ram">
+    <div class="bar"><h2 class="bar__title" id="expertise">Expertise</h2></div>
+    <p class="eof">Error: Segmentation fault (core dumped)</p>
+    <ToolLogos />
+  </section>
+
+  <Fault />
 </Shell>

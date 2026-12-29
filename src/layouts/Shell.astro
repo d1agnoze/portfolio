@@ -53,7 +53,7 @@ const ogImage = new URL(url(`og/${await cardFor(Astro.url.pathname)}.png`), Astr
       // parts still loose, before first paint (src/scripts/fault.ts); without scripts the whole page shows
       {
         const seated = (sessionStorage.getItem("vdac:seated") ?? "").split(" ");
-        const loose = ["hdd", "ram", "nic"].filter((id) => !seated.includes(id));
+        const loose = ["nic", "hdd", "ram"].filter((id) => !seated.includes(id));
         if (loose.length) document.documentElement.dataset.loose = loose.join(" ");
       }
     </script>
