@@ -36,6 +36,8 @@ Text goes here.
 | `src/data/profile.ts` | name, bio, experience, skills, contact; the fetch card, `/now`, `/uses`, Last.fm and guestbook settings |
 | `src/data/projects.ts` | projects |
 | `src/data/reviews.ts` | AI-written reviews on the home page (logos: `src/lib/llm-logos.ts`) |
+| `src/lib/sprites.ts` | the pixel drawing of each project on the home page (key = the slug in `projects.ts`) |
+| `src/lib/tool-logos.ts` | the tool logos on the home page (files: `src/assets/tools/`) |
 | `src/styles/global.css` | palette, type and every component style |
 | `src/scripts/app.ts` | keyboard shortcuts, the search palette, code-block copy buttons |
 | `src/scripts/console.ts` | the hidden console (press `` ` ``): commands live in the `commands` table |

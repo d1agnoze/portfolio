@@ -1,0 +1,25 @@
+---
+// Projects on the home page: a pixel drawing of what each one is about, its name and one line. The rest is on /projects.
+import { url } from "../lib/url";
+import { projects } from "../data/projects";
+import { sprites, spriteSize } from "../lib/sprites";
+
+const viewBox = `0 0 ${spriteSize.w} ${spriteSize.h}`;
+---
+
+<ul class="projects" role="list">
+  {
+    projects.map((p) => (
+      <li>
+        <a class="project" href={url(`projects#${p.slug}`)}>
+          <svg class="sprite" viewBox={viewBox} shape-rendering="crispEdges" aria-hidden="true" set:html={sprites[p.slug] ?? sprites.blank} />
+          <span class="project__name">
+            {p.name}{" "}
+            {p.badge && <span class="project__badge">{p.badge}</span>}
+          </span>
+          <span class="project__summary">{p.summary}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

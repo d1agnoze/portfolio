@@ -31,13 +31,14 @@ import { projects } from "../data/projects";
             <p class="row__sub">{p.summary}</p>
             <p>{p.description}</p>
             {p.highlights && (
-              <ul class="highlights">
-                {p.highlights.map((h) => <li>{h}</li>)}
-              </ul>
+              <dl class="highlights">
+                {p.highlights.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+              </dl>
             )}
             {(p.stack.length > 0 || p.details.length > 0) && (
-              <p class="entry__meta">
-                {[...p.details.map(([k, v]) => `${k}: ${v}`), ...(p.stack.length ? [`stack: ${p.stack.join(", ")}`] : [])].join("   ")}
+              <p class="entry__meta entry__meta--list">
+                {p.details.map(([k, v]) => <span>{k}: {v}</span>)}
+                {p.stack.length > 0 && <span>stack: {p.stack.join(", ")}</span>}
               </p>
             )}
             {p.links.length > 0 && (

@@ -4,8 +4,8 @@
 import { coolHits, hits, seek, tone } from "./sound";
 
 const KEY = "vdac:seated"; // parts the visitor has fixed; in sessionStorage, so a reload keeps them and a new visit starts broken
-/** Loose part → the section that needs it (`data-needs`; on /about and /projects, the whole page). */
-export const SECTIONS = { hdd: "Experience", ram: "Expertise", nic: "Projects" } as const;
+/** Loose part → the section that needs it (`data-needs`; on /about and /projects, the whole page), in the order of the home page. */
+export const SECTIONS = { nic: "Projects", hdd: "Experience", ram: "Expertise" } as const;
 export type LoosePart = keyof typeof SECTIONS;
 const ALL = Object.keys(SECTIONS) as LoosePart[];
 

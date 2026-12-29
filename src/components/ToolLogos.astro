@@ -1,0 +1,8 @@
+---
+// Expertise on the home page, like a row of sponsors. The full list is on /about (SkillList).
+import { tools } from "../lib/tool-logos";
+---
+
+<ul class="tools" role="list">
+  {tools.map(({ name, Logo }) => <li><Logo aria-hidden="true" /><span class="tools__name">{name}</span></li>)}
+</ul>
