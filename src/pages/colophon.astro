@@ -41,7 +41,8 @@ const keys: [string, string][] = [
     <dl class="entry kv-entry">
       <div class="kv-row"><dt class="entry__aside">Framework</dt><dd>Astro, static pages, no UI framework. A little client script for the keys, search, the console and the clock in the sidebar.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Content</dt><dd>Markdown and MDX files in the repo; code is highlighted by Shiki with a custom theme called acid.</dd></div>
-      <div class="kv-row"><dt class="entry__aside">Hosting</dt><dd>A Docker image, built from the <code class="mono">prod</code> branch by GitHub Actions and rebuilt every night, so the activity graph stays current.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Hosting</dt><dd>A Docker image, built from the <code class="mono">prod</code> branch by GitHub Actions and rebuilt every night.</dd></div>
+      <div class="kv-row"><dt class="entry__aside">Activity graph</dt><dd>Read from GitHub when the site is built, then brought up to date in your browser through <a class="link" href="https://github.com/grubersjoe/github-contributions-api" {...external("https://github.com/grubersjoe/github-contributions-api")}>github-contributions-api</a>.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Share cards</dt><dd>Drawn as SVG and turned into PNG with sharp at build time, one per post.</dd></div>
       <div class="kv-row"><dt class="entry__aside">Source</dt><dd><a class="link" href={profile.repo} {...external(profile.repo)}>{profile.repo.replace("https://", "")}</a></dd></div>
     </dl>
